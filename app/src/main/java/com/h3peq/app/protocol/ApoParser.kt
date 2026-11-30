@@ -74,21 +74,19 @@ object ApoParser {
         )
     }
 
-    fun export(preset: EqPreset): String {
+fun export(preset: EqPreset): String {
         val sb = StringBuilder()
-        sb.append(String.format(Locale.US, "Preamp: %.1f dB
-", preset.masterGainDb))
+        sb.appendLine(String.format(Locale.US, "Preamp: %.1f dB", preset.masterGainDb))
         preset.bands.take(10).forEachIndexed { idx, b ->
             val fcStr = if (b.fcHz % 1.0 == 0.0) {
                 b.fcHz.toInt().toString()
             } else {
                 String.format(Locale.US, "%.1f", b.fcHz)
             }
-            sb.append(
+            sb.appendLine(
                 String.format(
                     Locale.US,
-                    "Filter %d: ON PK Fc %s Hz Gain %.1f dB Q %.2f
-",
+                    "Filter %d: ON PK Fc %s Hz Gain %.1f dB Q %.2f",
                     idx + 1,
                     fcStr,
                     b.gainDb,
