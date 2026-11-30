@@ -954,10 +954,9 @@ private fun ImportApoDialog(
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    placeholder = {
+placeholder = {
                         Text(
-                            "Preamp: -2.5 dB
-Filter 1: ON PK Fc 50 Hz Gain 3.0 dB Q 1.0",
+                            "Preamp: -2.5 dB\nFilter 1: ON PK Fc 50 Hz Gain 3.0 dB Q 1.0",
                             fontSize = 11.sp
                         )
                     },
