@@ -299,14 +299,7 @@ fun H3PeqApp(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    if (lastLogs.isNotEmpty()) {
-                                        Text(
-                                            text = "Лог",
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF38BDF8),
-                                            modifier = Modifier.padding(start = 8.dp)
-                                        )
-                                    }
+                                    
                                 }
 
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -409,6 +402,7 @@ fun H3PeqApp(
                             }
                         },
                         onSelectAnc = { mode ->
+                            deviceState = deviceState.copy(ancMode = mode)
                             scope.launch {
                                 controlBusy = true
                                 val res = controlClient.setAncMode(settings.deviceMac, deviceState, mode)
@@ -417,25 +411,11 @@ fun H3PeqApp(
                                 controlBusy = false
                             }
                         },
-                        onToggleGameMode = { on ->
-                            scope.launch {
-                                controlBusy = true
-                                val res = controlClient.setGameMode(settings.deviceMac, deviceState, on)
-                                deviceState = res.state
-                                controlStatus = res.message
-                                controlBusy = false
-                            }
-                        },
-                        onToggleDisableTouch = { on ->
-                            scope.launch {
-                                controlBusy = true
-                                val res = controlClient.setDisableTouch(settings.deviceMac, deviceState, on)
-                                deviceState = res.state
-                                controlStatus = res.message
-                                controlBusy = false
-                            }
-                        },
                         onToggleLdac = { on ->
+                            deviceState = deviceState.copy(
+                                ldac = on,
+                                multipoint = if (on) false else deviceState.multipoint
+                            )
                             scope.launch {
                                 controlBusy = true
                                 val res = controlClient.setLdac(settings.deviceMac, deviceState, on)
@@ -445,6 +425,10 @@ fun H3PeqApp(
                             }
                         },
                         onToggleMultipoint = { on ->
+                            deviceState = deviceState.copy(
+                                multipoint = on,
+                                ldac = if (on) false else deviceState.ldac
+                            )
                             scope.launch {
                                 controlBusy = true
                                 val res = controlClient.setMultipoint(settings.deviceMac, deviceState, on)
@@ -454,6 +438,7 @@ fun H3PeqApp(
                             }
                         },
                         onToggleLeAudio = { on ->
+                            deviceState = deviceState.copy(leAudio = on)
                             scope.launch {
                                 controlBusy = true
                                 val res = controlClient.setLeAudio(settings.deviceMac, deviceState, on)
@@ -744,16 +729,34 @@ fun H3PeqApp(
                 }
             }
                 }
-                2 -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues)
-                            .padding(24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("Экран настроек (жесты и голосовые подсказки) — 2-й этап")
-                    }
+                2 -> Box(modifier = Modifier.padding(paddingValues)) {
+                    SettingsScreen(
+                        state = deviceState,
+                        isBusy = controlBusy,
+                        statusText = controlStatus,
+                        logs = lastLogs,
+                        onToggleGameMode = { on ->
+                            deviceState = deviceState.copy(gameMode = on)
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.setGameMode(settings.deviceMac, deviceState, on)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        },
+                        onToggleDisableTouch = { on ->
+                            deviceState = deviceState.copy(disableTouch = on)
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.setDisableTouch(settings.deviceMac, deviceState, on)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        },
+                        onClearLogs = { lastLogs = emptyList() }
+                    )
                 }
             }
         }
