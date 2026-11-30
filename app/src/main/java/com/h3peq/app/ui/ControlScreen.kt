@@ -22,8 +22,6 @@ fun ControlScreen(
     statusText: String,
     onRefresh: () -> Unit,
     onSelectAnc: (AncMode) -> Unit,
-    onToggleGameMode: (Boolean) -> Unit,
-    onToggleDisableTouch: (Boolean) -> Unit,
     onToggleLdac: (Boolean) -> Unit,
     onToggleMultipoint: (Boolean) -> Unit,
     onToggleLeAudio: (Boolean) -> Unit
@@ -98,34 +96,6 @@ fun ControlScreen(
                         }
                     }
                 }
-            }
-        }
-
-        // Режимы
-        Card(shape = RoundedCornerShape(16.dp)) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Режимы",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                ToggleRow(
-                    title = "Игровой режим",
-                    checked = state.gameMode,
-                    enabled = !isBusy,
-                    onCheckedChange = onToggleGameMode
-                )
-                ToggleRow(
-                    title = "Отключить сенсорное управление",
-                    checked = state.disableTouch,
-                    enabled = !isBusy,
-                    onCheckedChange = onToggleDisableTouch
-                )
             }
         }
 
