@@ -39,7 +39,7 @@ object BuiltInPresets {
 
     val tiltedDfCustom = EqPreset(
         id = "builtin_df_custom",
-        name = "Tilted DF (Custom)",
+        name = "DF (tilt -10)",
         masterGainDb = -2.5,
         bands = listOf(
             EqBand(50.0, 3.0, 1.0),
@@ -78,7 +78,7 @@ object BuiltInPresets {
     val classic = EqPreset(
         id = "builtin_classic",
         name = "SOUNDPEATS Classic",
-        masterGainDb = -2.0,
+        masterGainDb = -5.0,
         bands = listOf(
             EqBand(50.0, 5.0, 0.5),
             EqBand(160.0, -5.0, 1.6),
@@ -97,7 +97,7 @@ object BuiltInPresets {
     val hifi = EqPreset(
         id = "builtin_hifi",
         name = "SOUNDPEATS HIFI",
-        masterGainDb = -2.0,
+        masterGainDb = -5.5,
         bands = listOf(
             EqBand(20.0, 4.0, 1.0),
             EqBand(160.0, -0.5, 1.2),
@@ -134,7 +134,6 @@ object BuiltInPresets {
 
     val all: List<EqPreset> = listOf(
         tiltedDfCustom,
-        tiltedDfOctave,
         classic,
         hifi,
         flat
