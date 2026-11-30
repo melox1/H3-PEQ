@@ -34,7 +34,7 @@ data class EqPreset(
 }
 
 object BuiltInPresets {
-    const val DEFAULT_MAC = "98:80:BB:41:07:13"
+    const val DEFAULT_MAC = ""
     const val DEFAULT_CHANNEL = 11
 
     val tiltedDfCustom = EqPreset(
@@ -77,7 +77,7 @@ object BuiltInPresets {
 
     val classic = EqPreset(
         id = "builtin_classic",
-        name = "SOUNDPEATS Classic",
+        name = "Classic",
         masterGainDb = -5.0,
         bands = listOf(
             EqBand(50.0, 5.0, 0.5),
@@ -96,7 +96,7 @@ object BuiltInPresets {
 
     val hifi = EqPreset(
         id = "builtin_hifi",
-        name = "SOUNDPEATS HIFI",
+        name = "HIFI",
         masterGainDb = -5.5,
         bands = listOf(
             EqBand(20.0, 4.0, 1.0),
