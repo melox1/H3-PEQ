@@ -236,6 +236,13 @@ class H3ControlClient {
     suspend fun setMultipoint(mac: String, current: H3DeviceState, enabled: Boolean): ControlOpResult =
         applyCodecPair(mac, current, CMD_MULTIPOINT_SET, if (enabled) 1 else 0)
 
+    private fun drainInput(input: InputStream) {
+        val buf = ByteArray(256)
+        while (input.available() > 0) {
+            input.read(buf, 0, minOf(input.available(), buf.size))
+        }
+    }
+
     private suspend fun applySingle(
         mac: String,
         current: H3DeviceState,
@@ -250,7 +257,8 @@ class H3ControlClient {
         runCatching {
             withSocket(mac) { input, output ->
                 sendSetOnce(output, setCmd, value)
-                Thread.sleep(200)
+                Thread.sleep(450)
+                drainInput(input)
                 val readBack = getScalar(input, output, getCmd)
                 val finalVal = readBack ?: (value.toInt() and 0xFF)
                 ControlOpResult(true, updater(current, finalVal), "Применено")
@@ -272,7 +280,8 @@ class H3ControlClient {
         runCatching {
             withSocket(mac) { input, output ->
                 sendSetOnce(output, setCmd, value)
-                Thread.sleep(350)
+                Thread.sleep(800)
+                drainInput(input)
                 val ldac = getScalar(input, output, CMD_LDAC_GET)
                 val mp = getScalar(input, output, CMD_MULTIPOINT_GET)
                 val updated = current.copy(
