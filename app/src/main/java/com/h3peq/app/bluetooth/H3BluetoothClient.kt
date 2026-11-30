@@ -162,14 +162,16 @@ class H3BluetoothClient(private val context: Context) {
                 val resp = readAvailableWithTimeout(input, timeoutMs = 900)
                 val frame = GaiaV4Protocol.parseFrame(resp)
                 val isAckOk = frame != null &&
-                    frame.vendorId == GaiaV4Protocol.VENDOR_EQ &&
-                    frame.cmdId == (GaiaV4Protocol.CMD_APPLY_EQ_V1 or 0x8000) &&
-                    frame.statusByte == 0x00
+                 frame.vendorId == GaiaV4Protocol.VENDOR_EQ &&
+                 (
+                     (frame.cmdId == 0x0F81 && (frame.statusByte == 0x01 || frame.statusByte == 0x00)) ||
+                         (frame.cmdId == (GaiaV4Protocol.CMD_APPLY_EQ_V1 or 0x8000) && frame.statusByte == 0x00)
+                     )
 
-                if (isAckOk) {
-                    okCount++
-                    logs.add("#${idx + 1} ${band.fcHz.toInt()} Гц -> OK (8E01:00)")
-                } else {
+             if (isAckOk) {
+                 okCount++
+                 logs.add("#${idx + 1} ${band.fcHz.toInt()} Гц -> OK (%04X:%02X)".format(frame.cmdId, frame.statusByte ?: 0))
+             } else {
                     val hex = if (resp.isEmpty()) "timeout" else GaiaV4Protocol.toHex(resp)
                     logs.add("#${idx + 1} ${band.fcHz.toInt()} Гц -> RX: $hex")
                 }
