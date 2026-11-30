@@ -121,7 +121,19 @@ fun H3PeqApp(
 
     var allPresets by remember { mutableStateOf(repo.loadAllPresets()) }
     var settings by remember { mutableStateOf(repo.loadSettings()) }
-
+LaunchedEffect(hasBluetoothPermission, settings.deviceMac) {
+    if (hasBluetoothPermission && settings.deviceMac.isBlank()) {
+        val h3 = btClient.listBondedDevices().firstOrNull {
+            it.name.contains("H3", ignoreCase = true) ||
+                it.name.contains("SOUNDPEATS", ignoreCase = true)
+        }
+        if (h3 != null) {
+            val updated = settings.copy(deviceMac = h3.address, deviceName = h3.name)
+            settings = updated
+            repo.saveSettings(updated)
+        }
+    }
+}
     val initialDraft = remember { repo.loadDraft() }
     val initialPreset = remember {
         val targetId = initialDraft?.selectedPresetId ?: BuiltInPresets.tiltedDfCustom.id
