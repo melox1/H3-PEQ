@@ -759,23 +759,6 @@ fun H3PeqApp(
         }
 
         // --- Dialogs ---
-                itemsIndexed(bands) { index, band ->
-                    BandRow(
-                        index = index,
-                        band = band,
-                        onEditClick = { editingBandIndex = index },
-                        onGainStep = { delta ->
-                            bands = bands.mapIndexed { i, b ->
-                                if (i == index) b.copy(gainDb = b.gainDb + delta).normalized() else b
-                            }
-                        }
-                    )
-                }
-            }
-        }
-
-        // --- Dialogs ---
-
         editingBandIndex?.let { idx ->
             EditBandDialog(
                 index = idx,
