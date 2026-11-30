@@ -39,19 +39,19 @@ object BuiltInPresets {
 
     val tiltedDfCustom = EqPreset(
         id = "builtin_df_custom",
-        name = "DF (tilt -10)",
-        masterGainDb = -2.5,
+        name = "DF+bass",
+        masterGainDb = -3.0,
         bands = listOf(
             EqBand(50.0, 3.0, 1.0),
-            EqBand(110.0, -6.5, 0.5),
-            EqBand(310.0, -4.5, 0.8),
-            EqBand(763.0, 3.0, 1.2),
-            EqBand(1900.0, -1.5, 2.0),
+            EqBand(110.0, -6.0, 0.5),
+            EqBand(310.0, -5.5, 0.8),
+            EqBand(763.0, 2.7, 1.2),
+            EqBand(1900.0, -1.4, 2.0),
             EqBand(2900.0, 3.0, 2.5),
-            EqBand(4000.0, -1.0, 3.0),
-            EqBand(7200.0, -4.0, 3.0),
-            EqBand(10000.0, 4.0, 1.0),
-            EqBand(14100.0, -8.0, 1.0)
+            EqBand(5350.0, 2.0, 3.0),
+            EqBand(7200.0, -7.0, 3.5),
+            EqBand(10500.0, 4.0, 3.0),
+            EqBand(14100.0, -5.0, 2.0)
         ),
         isBuiltIn = true
     )
