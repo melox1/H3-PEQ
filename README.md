@@ -6,7 +6,7 @@
 
 ## Русский
 
-Нативное Android-приложение (Kotlin + Jetpack Compose) для прямой настройки 10-полосного параметрического эквалайзера и управления функциями наушников **SoundPEATS H3** (чип Qualcomm QCC3091) по Bluetooth Classic RFCOMM (SPP).
+Android-приложение (Kotlin + Jetpack Compose) для прямой настройки 10-полосного параметрического эквалайзера и управления функциями наушников **SoundPEATS H3** (чип Qualcomm QCC3091) по Bluetooth Classic RFCOMM (SPP).
 
 ### Возможности
 
