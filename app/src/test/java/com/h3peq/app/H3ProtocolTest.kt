@@ -29,9 +29,12 @@ class H3ProtocolTest {
 
     @Test
     fun encodesCustomDfBandsAccurately() {
-        val df = BuiltInPresets.tiltedDfCustom
-        val band10 = GaiaV4Protocol.encodeBandPayload(9, df.masterGainDb, df.bands[9])
-        // 14100 Hz (-8.0 dB, Q 1.0, MG -2.5 dB -> ff6a)
+        // Фиксированные эталонные значения: 14100 Hz (-8.0 dB, Q 1.0, MG -2.5 dB -> ff6a)
+        val band10 = GaiaV4Protocol.encodeBandPayload(
+            bandIndex = 9,
+            masterGainDb = -2.5,
+            band = EqBand(fcHz = 14100.0, gainDb = -8.0, q = 1.0)
+        )
         assertEquals("aa ff 6a a5 3c fe 20 10 00", GaiaV4Protocol.toHex(band10))
     }
 
@@ -50,12 +53,13 @@ class H3ProtocolTest {
 
     @Test
     fun parsesAndExportsEqualizerApoRoundTrip() {
-        val exported = ApoParser.export(BuiltInPresets.tiltedDfCustom)
+        val preset = BuiltInPresets.tiltedDfCustom
+        val exported = ApoParser.export(preset)
         val parsed = ApoParser.parse(exported)
-        assertEquals(-2.5, parsed.masterGainDb, 0.01)
-        assertEquals(10, parsed.parsedCount)
-        assertEquals(14100.0, parsed.bands[9].fcHz, 0.1)
-        assertEquals(-8.0, parsed.bands[9].gainDb, 0.01)
+        assertEquals(preset.masterGainDb, parsed.masterGainDb, 0.01)
+        assertEquals(preset.bands.size, parsed.parsedCount)
+        assertEquals(preset.bands[9].fcHz, parsed.bands[9].fcHz, 0.1)
+        assertEquals(preset.bands[9].gainDb, parsed.bands[9].gainDb, 0.01)
     }
 
     @Test

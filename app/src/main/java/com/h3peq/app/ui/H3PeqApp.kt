@@ -9,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -49,6 +50,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -90,6 +93,10 @@ import com.h3peq.app.model.BuiltInPresets
 import com.h3peq.app.model.EqBand
 import com.h3peq.app.model.EqPreset
 import com.h3peq.app.protocol.ApoParser
+import com.h3peq.app.bt.H3ControlClient
+import com.h3peq.app.model.H3DeviceState
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.UUID
@@ -121,19 +128,24 @@ fun H3PeqApp(
 
     var allPresets by remember { mutableStateOf(repo.loadAllPresets()) }
     var settings by remember { mutableStateOf(repo.loadSettings()) }
-LaunchedEffect(hasBluetoothPermission, settings.deviceMac) {
-    if (hasBluetoothPermission && settings.deviceMac.isBlank()) {
-        val h3 = btClient.listBondedDevices().firstOrNull {
-            it.name.contains("H3", ignoreCase = true) ||
-                it.name.contains("SOUNDPEATS", ignoreCase = true)
-        }
-        if (h3 != null) {
-            val updated = settings.copy(deviceMac = h3.address, deviceName = h3.name)
-            settings = updated
-            repo.saveSettings(updated)
+    val controlClient = remember { H3ControlClient() }
+    var selectedTab by remember { mutableIntStateOf(1) } // 0 = Управление, 1 = Эквалайзер, 2 = Настройки
+    var deviceState by remember { mutableStateOf(H3DeviceState()) }
+    var controlBusy by remember { mutableStateOf(false) }
+    var controlStatus by remember { mutableStateOf("") }
+    LaunchedEffect(hasBluetoothPermission, settings.deviceMac) {
+        if (hasBluetoothPermission && settings.deviceMac.isBlank()) {
+            val h3 = btClient.listBondedDevices().firstOrNull {
+                it.name.contains("H3", ignoreCase = true) ||
+                    it.name.contains("SOUNDPEATS", ignoreCase = true)
+            }
+            if (h3 != null) {
+                val updated = settings.copy(deviceMac = h3.address, deviceName = h3.name)
+                settings = updated
+                repo.saveSettings(updated)
+            }
         }
     }
-}
     val initialDraft = remember { repo.loadDraft() }
     val initialPreset = remember {
         val targetId = initialDraft?.selectedPresetId ?: BuiltInPresets.tiltedDfCustom.id
@@ -251,111 +263,193 @@ LaunchedEffect(hasBluetoothPermission, settings.deviceMac) {
                 )
             },
             bottomBar = {
-                Surface(
-                    color = Color(0xFF0F172A),
-                    tonalElevation = 8.dp,
-                    border = BorderStroke(1.dp, Color(0xFF1E293B))
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        if (isBusy) {
-                            LinearProgressIndicator(
-                                progress = { if (progressSent > 0) progressSent / 10f else 0.1f },
+                Column {
+                    if (selectedTab == 1) {
+                        Surface(
+                            color = Color(0xFF0F172A),
+                            tonalElevation = 8.dp,
+                            border = BorderStroke(1.dp, Color(0xFF1E293B))
+                        ) {
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(bottom = 8.dp)
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = lastLogs.isNotEmpty()) { showLogsDialog = true },
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = statusText,
-                                fontSize = 12.sp,
-                                color = if (statusIsError) Color(0xFFF87171) else Color(0xFF94A3B8),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (lastLogs.isNotEmpty()) {
-                                Text(
-                                    text = "Лог",
-                                    fontSize = 11.sp,
-                                    color = Color(0xFF38BDF8),
-                                    modifier = Modifier.padding(start = 8.dp)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Button(
-                            enabled = !isBusy,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            onClick = {
-                                if (!hasBluetoothPermission) {
-                                    onRequestPermissions()
-                                    return@Button
-                                }
-                                scope.launch {
-                                    isBusy = true
-                                    progressSent = 0
-                                    statusIsError = false
-                                    statusText = "Отправка 10 полос в H3..."
-                                    val res = btClient.applyEq(
-                                        macAddress = settings.deviceMac,
-                                        masterGainDb = masterGainDb,
-                                        bands = bands,
-                                        channel = settings.rfcommChannel,
-                                        preferDirectChannel = settings.preferDirectChannel,
-                                        onProgress = { sent, total ->
-                                            progressSent = sent
-                                            statusText = "Запись в DSP: $sent/$total..."
-                                        }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                            ) {
+                                if (isBusy) {
+                                    LinearProgressIndicator(
+                                        progress = { if (progressSent > 0) progressSent / 10f else 0.1f },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 8.dp)
                                     )
-                                    isBusy = false
-                                    when (res) {
-                                        is BtActionResult.Success -> {
-                                            statusText = res.summary
-                                            statusIsError = false
-                                            lastLogs = res.details
+                                }
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(enabled = lastLogs.isNotEmpty()) { showLogsDialog = true },
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = statusText,
+                                        fontSize = 12.sp,
+                                        color = if (statusIsError) Color(0xFFF87171) else Color(0xFF94A3B8),
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    
+                                }
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Button(
+                                    enabled = !isBusy,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    onClick = {
+                                        if (!hasBluetoothPermission) {
+                                            onRequestPermissions()
+                                            return@Button
                                         }
-                                        is BtActionResult.Failure -> {
-                                            statusText = res.error
-                                            statusIsError = true
-                                            lastLogs = res.details
+                                        scope.launch {
+                                            isBusy = true
+                                            progressSent = 0
+                                            statusIsError = false
+                                            statusText = "Отправка 10 полос в H3..."
+                                            val res = btClient.applyEq(
+                                                macAddress = settings.deviceMac,
+                                                masterGainDb = masterGainDb,
+                                                bands = bands,
+                                                channel = settings.rfcommChannel,
+                                                preferDirectChannel = settings.preferDirectChannel,
+                                                onProgress = { sent, total ->
+                                                    progressSent = sent
+                                                    statusText = "Запись в DSP: $sent/$total..."
+                                                }
+                                            )
+                                            isBusy = false
+                                            when (res) {
+                                                is BtActionResult.Success -> {
+                                                    statusText = res.summary
+                                                    statusIsError = false
+                                                    lastLogs = res.details
+                                                }
+                                                is BtActionResult.Failure -> {
+                                                    statusText = res.error
+                                                    statusIsError = true
+                                                    lastLogs = res.details
+                                                }
+                                            }
                                         }
                                     }
+                                ) {
+                                    Icon(
+                                        Icons.Default.GraphicEq,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = if (isBusy) "Запись в DSP ($progressSent/10)..." else "Применить в SoundPEATS H3",
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 15.sp
+                                    )
                                 }
                             }
-                        ) {
-                            Icon(
-                                Icons.Default.GraphicEq,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = if (isBusy) "Запись в DSP ($progressSent/10)..." else "Применить в SoundPEATS H3",
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 15.sp
-                            )
                         }
+                    }
+
+                    NavigationBar(containerColor = Color(0xFF0F172A)) {
+                        NavigationBarItem(
+                            selected = selectedTab == 0,
+                            onClick = { selectedTab = 0 },
+                            icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                            label = { Text("Управление") }
+                        )
+                        NavigationBarItem(
+                            selected = selectedTab == 1,
+                            onClick = { selectedTab = 1 },
+                            icon = { Icon(Icons.Default.GraphicEq, contentDescription = null) },
+                            label = { Text("Эквалайзер") }
+                        )
+                        NavigationBarItem(
+                            selected = selectedTab == 2,
+                            onClick = { selectedTab = 2 },
+                            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                            label = { Text("Настройки") }
+                        )
                     }
                 }
             }
         ) { paddingValues ->
+            when (selectedTab) {
+                0 -> Box(modifier = Modifier.padding(paddingValues)) {
+                    ControlScreen(
+                        state = deviceState,
+                        isBusy = controlBusy,
+                        statusText = controlStatus,
+                        onRefresh = {
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.readState(settings.deviceMac, deviceState)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        },
+                        onSelectAnc = { mode ->
+                            deviceState = deviceState.copy(ancMode = mode)
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.setAncMode(settings.deviceMac, deviceState, mode)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        },
+                        onToggleLdac = { on ->
+                            deviceState = deviceState.copy(
+                                ldac = on,
+                                multipoint = if (on) false else deviceState.multipoint
+                            )
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.setLdac(settings.deviceMac, deviceState, on)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        },
+                        onToggleMultipoint = { on ->
+                            deviceState = deviceState.copy(
+                                multipoint = on,
+                                ldac = if (on) false else deviceState.ldac
+                            )
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.setMultipoint(settings.deviceMac, deviceState, on)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        },
+                        onToggleLeAudio = { on ->
+                            deviceState = deviceState.copy(leAudio = on)
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.setLeAudio(settings.deviceMac, deviceState, on)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        }
+                    )
+                }
+                1 -> {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -634,10 +728,40 @@ LaunchedEffect(hasBluetoothPermission, settings.deviceMac) {
                     )
                 }
             }
+                }
+                2 -> Box(modifier = Modifier.padding(paddingValues)) {
+                    SettingsScreen(
+                        state = deviceState,
+                        isBusy = controlBusy,
+                        statusText = controlStatus,
+                        logs = lastLogs,
+                        onToggleGameMode = { on ->
+                            deviceState = deviceState.copy(gameMode = on)
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.setGameMode(settings.deviceMac, deviceState, on)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        },
+                        onToggleDisableTouch = { on ->
+                            deviceState = deviceState.copy(disableTouch = on)
+                            scope.launch {
+                                controlBusy = true
+                                val res = controlClient.setDisableTouch(settings.deviceMac, deviceState, on)
+                                deviceState = res.state
+                                controlStatus = res.message
+                                controlBusy = false
+                            }
+                        },
+                        onClearLogs = { lastLogs = emptyList() }
+                    )
+                }
+            }
         }
 
         // --- Dialogs ---
-
         editingBandIndex?.let { idx ->
             EditBandDialog(
                 index = idx,
