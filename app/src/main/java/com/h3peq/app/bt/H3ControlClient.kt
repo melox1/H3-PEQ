@@ -268,11 +268,13 @@ class H3ControlClient {
         }
     }
 
-    private suspend fun applyCodecPair(
+    private suspend fun applySingle(
         mac: String,
         current: H3DeviceState,
         setCmd: Byte,
-        value: Byte
+        getCmd: Byte,
+        value: Byte,
+        updater: (H3DeviceState, Int) -> H3DeviceState
     ): ControlOpResult = withContext(Dispatchers.IO) {
         if (mac.isBlank()) {
             return@withContext ControlOpResult(false, current, "Сначала выберите SoundPEATS H3")
@@ -280,15 +282,18 @@ class H3ControlClient {
         runCatching {
             withSocket(mac) { input, output ->
                 sendSetOnce(output, setCmd, value)
-                Thread.sleep(800)
-                drainInput(input)
-                val ldac = getScalar(input, output, CMD_LDAC_GET)
-                val mp = getScalar(input, output, CMD_MULTIPOINT_GET)
-                val updated = current.copy(
-                    ldac = ldac?.let { it == 1 } ?: current.ldac,
-                    multipoint = mp?.let { it == 1 } ?: current.multipoint
-                )
-                ControlOpResult(true, updated, "Применено")
+                val expected = value.toInt() and 0xFF
+                var finalVal = expected
+                for (attempt in 0 until 3) {
+                    Thread.sleep(500)
+                    drainInput(input)
+                    val readBack = getScalar(input, output, getCmd, retries = 1)
+                    if (readBack == expected) {
+                        finalVal = readBack
+                        break
+                    }
+                }
+                ControlOpResult(true, updater(current, finalVal), "Применено")
             }
         }.getOrElse { e ->
             ControlOpResult(false, current, "Ошибка SPP: ${e.message}")
