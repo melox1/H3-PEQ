@@ -1,5 +1,65 @@
-# H3 PEQ — 10-band Parametric EQ for SoundPEATS H3
+# H3 PEQ — 10-band Parametric EQ & Control for SoundPEATS H3
 
-Android app (Kotlin + Jetpack Compose) for direct managing SoundPEATS H3 10-band Parametric EQ (Fc, Gain ±12 dB, Q, Master Gain). May also support other QCC3091 TWS, but that has yet to be tested. Uses Classic RFCOMM protocol GAIA v4, Vendor 0x001D, 0E01 command.
+[Русский](#русский) | [English](#english)
 
-Нативное Android-приложение (Kotlin + Jetpack Compose) для прямой записи 10-полосного параметрического эквалайзера (произвольные Fc, Gain ±12 дБ, Q, Master Gain) в DSP QCC3091 наушников SoundPEATS H3 по Bluetooth Classic RFCOMM (протокол GAIA v4, Vendor 0x001D, команда 0E01).
+---
+
+## Русский
+
+Нативное Android-приложение (Kotlin + Jetpack Compose) для прямой настройки 10-полосного параметрического эквалайзера и управления функциями наушников **SoundPEATS H3** (чип Qualcomm QCC3091) по Bluetooth Classic RFCOMM (SPP).
+
+### Возможности
+
+* **10-полосный параметрический эквалайзер (PEQ):** прямая запись фильтров в DSP наушников — произвольная частота (`Fc`), усиление (`±12 дБ`), добротность (`Q`) и общий предусилитель (`Master Gain`).
+* **График АЧХ в реальном времени:** логарифмическая шкала (20 Гц – 20 кГц), суммарная кривая фильтров, отображение кривой с учётом `Master Gain`, расчёт пикового усиления и запаса до клиппинга (`headroom`).
+* **Пресеты и Equalizer APO:** встроенные и пользовательские пресеты, импорт и экспорт конфигураций в формате Equalizer APO.
+* **Управление устройством:** переключение режимов шумоподавления (`ANC` / `Прозрачность` / `Выкл`), отображение заряда левого/правого наушника и кейса, чтение версии прошивки.
+* **Настройки и диагностика:** управление игровым режимом, блокировкой сенсоров, `LDAC`, `Multipoint`, `LE Audio`, а также встроенный журнал обмена командами.
+
+### Технические детали
+
+* Транспорт: Bluetooth Classic RFCOMM / SPP (`UUID 00001101-0000-1000-8000-00805F9B34FB`).
+* Протокол эквалайзера: GAIA v4, `Vendor 0x001D`, команда `0E01`.
+* Протокол управления: `Vendor 0x000A`, команды `0x03` / `0x83`.
+* Поддержка других TWS-наушников на базе QCC3091 теоретически возможна, но не тестировалась.
+
+### Установка и использование
+
+1. Скачайте последний `.apk` из раздела **Releases** и установите на Android-устройство.
+2. Предварительно сопрягите SoundPEATS H3 с телефоном через системные настройки Bluetooth.
+3. Откройте приложение, выдайте разрешения на работу с Bluetooth-устройствами поблизости и выберите наушники из списка сопряжённых.
+
+### Благодарности
+
+Отдельное спасибо разработчикам проекта **OpenPeats** за исследование и открытую документацию протокола управления наушниками SoundPEATS.
+
+### Отказ от ответственности
+
+Неофициальное стороннее приложение, не связанное с SoundPEATS. Все изменения настроек DSP и параметров наушников выполняются на ваш страх и риск.
+
+---
+
+## English
+
+A native Android application (Kotlin + Jetpack Compose) for direct 10-band Parametric EQ configuration and device control for **SoundPEATS H3** earbuds (Qualcomm QCC3091 DSP) over Bluetooth Classic RFCOMM (SPP).
+
+> **Note:** The user interface is currently available in **Russian only**.
+
+### Features
+
+* **10-Band Parametric EQ (PEQ):** writes filter parameters directly to the QCC3091 DSP — custom center frequency (`Fc`), gain (`±12 dB`), Q-factor (`Q`), and preamp (`Master Gain`).
+* **Real-Time Frequency Response Graph:** logarithmic scale (20 Hz – 20 kHz), combined EQ curve, dashed curve with `Master Gain` applied, peak boost calculation, and clipping headroom indicator.
+* **Presets & Equalizer APO:** built-in and custom user presets with Equalizer APO format import/export.
+* **Device Control:** ANC mode switching (`ANC` / `Transparency` / `Off`), battery levels (left, right, case), and firmware version readout.
+* **Settings & Diagnostics:** toggles for Game Mode, Touch Lock, `LDAC`, `Multipoint`, `LE Audio`, and a built-in command log.
+
+### Technical Notes
+
+* Transport: Bluetooth Classic RFCOMM / SPP (`UUID 00001101-0000-1000-8000-00805F9B34FB`).
+* EQ protocol: GAIA v4, `Vendor 0x001D`, command `0E01`.
+* Control protocol: `Vendor 0x000A`, commands `0x03` / `0x83`.
+* Other QCC3091-based TWS earbuds may be partially compatible, though none have been tested.
+
+### Installation
+
+1. Download the latest `.apk
