@@ -257,24 +257,27 @@ class H3ControlClient {
         runCatching {
             withSocket(mac) { input, output ->
                 sendSetOnce(output, setCmd, value)
-                Thread.sleep(450)
+                Thread.sleep(700)
                 drainInput(input)
-                val readBack = getScalar(input, output, getCmd)
-                val finalVal = readBack ?: (value.toInt() and 0xFF)
-                ControlOpResult(true, updater(current, finalVal), "Применено")
+                val readBack = getScalar(input, output, getCmd, retries = 1)
+                val nextState = if (readBack != null) {
+                    val candidate = updater(current, readBack)
+                    if (candidate != current) current else candidate
+                } else {
+                    current
+                }
+                ControlOpResult(true, nextState, "Применено (get=$readBack)")
             }
         }.getOrElse { e ->
             ControlOpResult(false, current, "Ошибка SPP: ${e.message}")
         }
     }
 
-    private suspend fun applySingle(
+    private suspend fun applyCodecPair(
         mac: String,
         current: H3DeviceState,
         setCmd: Byte,
-        getCmd: Byte,
-        value: Byte,
-        updater: (H3DeviceState, Int) -> H3DeviceState
+        value: Byte
     ): ControlOpResult = withContext(Dispatchers.IO) {
         if (mac.isBlank()) {
             return@withContext ControlOpResult(false, current, "Сначала выберите SoundPEATS H3")
@@ -282,18 +285,15 @@ class H3ControlClient {
         runCatching {
             withSocket(mac) { input, output ->
                 sendSetOnce(output, setCmd, value)
-                val expected = value.toInt() and 0xFF
-                var finalVal = expected
-                for (attempt in 0 until 3) {
-                    Thread.sleep(500)
-                    drainInput(input)
-                    val readBack = getScalar(input, output, getCmd, retries = 1)
-                    if (readBack == expected) {
-                        finalVal = readBack
-                        break
-                    }
-                }
-                ControlOpResult(true, updater(current, finalVal), "Применено")
+                Thread.sleep(800)
+                drainInput(input)
+                val ldac = getScalar(input, output, CMD_LDAC_GET)
+                val mp = getScalar(input, output, CMD_MULTIPOINT_GET)
+                val updated = current.copy(
+                    ldac = ldac?.let { it == 1 } ?: current.ldac,
+                    multipoint = mp?.let { it == 1 } ?: current.multipoint
+                )
+                ControlOpResult(true, updated, "Применено")
             }
         }.getOrElse { e ->
             ControlOpResult(false, current, "Ошибка SPP: ${e.message}")
