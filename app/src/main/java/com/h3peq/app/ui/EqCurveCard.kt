@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,6 +30,7 @@ import com.h3peq.app.dsp.BiquadMath
 import com.h3peq.app.model.EqBand
 import java.util.Locale
 import kotlin.math.log10
+import kotlin.math.roundToInt
 
 @Composable
 fun EqCurveCard(
@@ -42,6 +44,21 @@ fun EqCurveCard(
 
     val minLog = remember { log10(20.0) }
     val maxLog = remember { log10(20000.0) }
+    val padX = 12f
+    val gridTicks = remember {
+        listOf(
+            20.0 to "20",
+            50.0 to "50",
+            100.0 to "100",
+            200.0 to "200",
+            500.0 to "500",
+            1000.0 to "1k",
+            2000.0 to "2k",
+            5000.0 to "5k",
+            10000.0 to "10k",
+            20000.0 to "20k"
+        )
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -84,7 +101,6 @@ fun EqCurveCard(
             ) {
                 val w = size.width
                 val h = size.height
-                val padX = 12f
                 val padY = 12f
                 val plotW = w - padX * 2f
                 val plotH = h - padY * 2f
@@ -101,8 +117,7 @@ fun EqCurveCard(
                 }
 
                 // Vertical log grid
-                val gridFreqs = listOf(20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0)
-                gridFreqs.forEach { f ->
+                gridTicks.forEach { (f, _) ->
                     val x = xForFreq(f)
                     drawLine(
                         color = Color(0xFF1E293B),
@@ -171,17 +186,52 @@ fun EqCurveCard(
             }
 
             Spacer(modifier = Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                listOf("20", "100", "500", "1k", "4k", "10k", "20k").forEach { label ->
-                    Text(
-                        text = label,
-                        fontSize = 10.sp,
-                        color = Color(0xFF64748B)
-                    )
-                }
+
+            LogFrequencyAxisLabels(
+                ticks = gridTicks,
+                minLog = minLog,
+                maxLog = maxLog,
+                padX = padX
+            )
+        }
+    }
+}
+
+@Composable
+private fun LogFrequencyAxisLabels(
+    ticks: List<Pair<Double, String>>,
+    minLog: Double,
+    maxLog: Double,
+    padX: Float,
+    modifier: Modifier = Modifier
+) {
+    Layout(
+        modifier = modifier.fillMaxWidth(),
+        content = {
+            ticks.forEach { (_, label) ->
+                Text(
+                    text = label,
+                    fontSize = 10.sp,
+                    color = Color(0xFF64748B),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0)) }
+        val height = placeables.maxOfOrNull { it.height } ?: 0
+        val width = constraints.maxWidth
+        val plotW = (width - padX * 2f).coerceAtLeast(0f)
+
+        layout(width, height) {
+            placeables.forEachIndexed { index, placeable ->
+                val f = ticks[index].first
+                val t = ((log10(f) - minLog) / (maxLog - minLog)).toFloat()
+                val centerX = (padX + t * plotW).roundToInt()
+                val maxX = (width - placeable.width).coerceAtLeast(0)
+                val x = (centerX - placeable.width / 2).coerceIn(0, maxX)
+                placeable.placeRelative(x, 0)
             }
         }
     }
