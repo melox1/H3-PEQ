@@ -10,8 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.h3peq.app.R
 import com.h3peq.app.model.AncMode
 import com.h3peq.app.model.H3DeviceState
 
@@ -33,7 +35,7 @@ fun ControlScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Заряд батареи L / R / Case
+        // Battery L / R / Case
         Card(shape = RoundedCornerShape(16.dp)) {
             Row(
                 modifier = Modifier
@@ -41,13 +43,13 @@ fun ControlScreen(
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                BatteryItem("Левый", state.batteryLeft, Modifier.weight(1f))
-                BatteryItem("Правый", state.batteryRight, Modifier.weight(1f))
-                BatteryItem("Кейс", state.batteryCase, Modifier.weight(1f))
+                BatteryItem(stringResource(R.string.battery_left), state.batteryLeft, Modifier.weight(1f))
+                BatteryItem(stringResource(R.string.battery_right), state.batteryRight, Modifier.weight(1f))
+                BatteryItem(stringResource(R.string.battery_case), state.batteryCase, Modifier.weight(1f))
             }
         }
 
-        // Шумоподавление
+        // Noise Cancellation
         Card(shape = RoundedCornerShape(16.dp)) {
             Column(
                 modifier = Modifier
@@ -56,7 +58,7 @@ fun ControlScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Шумоподавление",
+                    text = stringResource(R.string.anc_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -99,7 +101,7 @@ fun ControlScreen(
             }
         }
 
-        // Кодеки и подключение
+        // Codec & Connection
         Card(shape = RoundedCornerShape(16.dp)) {
             Column(
                 modifier = Modifier
@@ -108,12 +110,12 @@ fun ControlScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Кодек и подключение",
+                    text = stringResource(R.string.codec_connection_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "LDAC и Multipoint взаимоисключающие: при включении Multipoint прошивка автоматически отключает LDAC.",
+                    text = stringResource(R.string.ldac_multipoint_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -138,14 +140,17 @@ fun ControlScreen(
             }
         }
 
-        // Кнопка обновления и статус
+        // Refresh button & status
         Button(
             onClick = onRefresh,
             enabled = !isBusy,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Text(if (isBusy) "Обмен с наушниками..." else "Обновить состояние")
+            Text(
+                if (isBusy) stringResource(R.string.syncing_earbuds)
+                else stringResource(R.string.refresh_state)
+            )
         }
 
         if (statusText.isNotBlank() || state.firmware.isNotBlank()) {
