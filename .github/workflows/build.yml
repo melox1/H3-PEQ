@@ -3,7 +3,12 @@ name: Build H3 PEQ Android APK
 on:
   push:
     branches: [ main, master ]
+    tags:
+      - 'v*'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -24,15 +29,39 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Determine version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VER_NAME="${GITHUB_REF_NAME#v}"
+            APK_NAME="H3-Control-${GITHUB_REF_NAME}.apk"
+          else
+            VER_NAME="0.0.${GITHUB_RUN_NUMBER}-dev"
+            APK_NAME="H3-Control-dev-${GITHUB_RUN_NUMBER}.apk"
+          fi
+          echo "version_name=${VER_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+
       - name: Run protocol & parser unit tests
         run: gradle :app:testDebugUnitTest
 
       - name: Build Debug APK
-        run: gradle :app:assembleDebug
+        run: |
+          gradle :app:assembleDebug \
+            -PversionName="${{ steps.ver.outputs.version_name }}" \
+            -PversionCode="${{ steps.ver.outputs.version_code }}"
+          cp app/build/outputs/apk/debug/app-debug.apk "${{ steps.ver.outputs.apk_name }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: H3-PEQ-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: H3-Control-debug-apk
+          path: ${{ steps.ver.outputs.apk_name }}
           retention-days: 30
+
+      - name: Attach APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.ver.outputs.apk_name }}
