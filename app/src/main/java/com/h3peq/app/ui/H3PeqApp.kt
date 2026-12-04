@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.h3peq.app.ui
 
@@ -7,7 +7,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -38,8 +38,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -198,21 +199,25 @@ fun H3PeqApp(
                         titleContentColor = Color(0xFFF8FAFC)
                     ),
                     title = {
-                        Column {
-                            Text(
-                                text = "H3 PEQ",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            )
-                            Text(
-                                text = "${settings.deviceName} · ${settings.deviceMac}",
-                                fontSize = 11.sp,
-                                color = Color(0xFF94A3B8),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    },
+                      Row(
+                          verticalAlignment = Alignment.CenterVertically,
+                          horizontalArrangement = Arrangement.spacedBy(8.dp)
+                      ) {
+                          Text(
+                              text = "H3 PEQ",
+                              fontWeight = FontWeight.Bold,
+                              fontSize = 18.sp,
+                              maxLines = 1
+                          )
+                          Text(
+                              text = settings.deviceName,
+                              fontSize = 13.sp,
+                              color = Color(0xFF94A3B8),
+                              maxLines = 1,
+                              overflow = TextOverflow.Ellipsis
+                          )
+                      }
+                  },
                     actions = {
                         IconButton(
                             enabled = !isBusy,
@@ -510,11 +515,11 @@ fun H3PeqApp(
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 allPresets.forEach { preset ->
                                     val selected = preset.id == selectedPresetId
@@ -542,50 +547,38 @@ fun H3PeqApp(
                             Spacer(modifier = Modifier.height(8.dp))
 
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                // Overwrite existing user preset
-                                if (!selectedPreset.isBuiltIn && isModified) {
-                                    FilledTonalButton(
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                        onClick = {
-                                            val updated = repo.loadUserPresets().map { p ->
-                                                if (p.id == selectedPreset.id) {
-                                                    p.copy(masterGainDb = masterGainDb, bands = bands).normalized()
-                                                } else p
-                                            }
-                                            repo.saveUserPresets(updated)
-                                            allPresets = repo.loadAllPresets()
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar("Пресет «${selectedPreset.name}» обновлён")
-                                            }
-                                        }
-                                    ) {
-                                        Icon(Icons.Default.Save, null, Modifier.size(16.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("Сохранить", fontSize = 12.sp)
-                                    }
-                                }
-
-                                OutlinedButton(
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                // Save (active blue when modified, gray disabled when not)
+                                OutlinedIconButton(
+                                    modifier = Modifier.size(36.dp),
+                                    enabled = isModified,
+                                    colors = IconButtonDefaults.outlinedIconButtonColors(
+                                        contentColor = Color(0xFF38BDF8),
+                                        disabledContentColor = Color(0xFF475569)
+                                    ),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isModified) Color(0xFF38BDF8).copy(alpha = 0.6f) else Color(0xFF334155)
+                                    ),
                                     onClick = { showSaveAsDialog = true }
                                 ) {
-                                    Icon(Icons.Default.Add, null, Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Сохранить как…", fontSize = 12.sp)
+                                    Icon(
+                                        imageVector = Icons.Default.Save,
+                                        contentDescription = "Сохранить",
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                 }
 
                                 OutlinedButton(
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                     onClick = { showImportDialog = true }
                                 ) {
-                                    Icon(Icons.Default.ContentPaste, null, Modifier.size(16.dp))
+                                    Icon(Icons.Default.ContentPaste, null, Modifier.size(15.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Импорт APO", fontSize = 12.sp)
+                                    Text("Импорт APO", fontSize = 12.sp, maxLines = 1)
                                 }
 
                                 OutlinedButton(
@@ -601,38 +594,48 @@ fun H3PeqApp(
                                         }
                                     }
                                 ) {
-                                    Icon(Icons.Default.ContentCopy, null, Modifier.size(16.dp))
+                                    Icon(Icons.Default.ContentCopy, null, Modifier.size(15.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Экспорт APO", fontSize = 12.sp)
+                                    Text("Экспорт APO", fontSize = 12.sp, maxLines = 1)
                                 }
 
-                                if (!selectedPreset.isBuiltIn) {
-                                    OutlinedButton(
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFF87171)),
-                                        onClick = {
-                                            val remaining = repo.loadUserPresets().filterNot { it.id == selectedPreset.id }
-                                            repo.saveUserPresets(remaining)
-                                            allPresets = repo.loadAllPresets()
-                                            val fallback = BuiltInPresets.tiltedDfCustom
-                                            selectedPresetId = fallback.id
-                                            masterGainDb = fallback.masterGainDb
-                                            bands = fallback.bands
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar("Пресет удалён")
-                                            }
+                                // Delete (always visible: red for user presets, gray disabled for built-in)
+                                val canDelete = !selectedPreset.isBuiltIn
+                                OutlinedIconButton(
+                                    modifier = Modifier.size(36.dp),
+                                    enabled = canDelete,
+                                    colors = IconButtonDefaults.outlinedIconButtonColors(
+                                        contentColor = Color(0xFFF87171),
+                                        disabledContentColor = Color(0xFF475569)
+                                    ),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (canDelete) Color(0xFFF87171).copy(alpha = 0.5f) else Color(0xFF334155)
+                                    ),
+                                    onClick = {
+                                        val remaining = repo.loadUserPresets().filterNot { it.id == selectedPreset.id }
+                                        repo.saveUserPresets(remaining)
+                                        allPresets = repo.loadAllPresets()
+                                        val fallback = BuiltInPresets.tiltedDfCustom
+                                        selectedPresetId = fallback.id
+                                        masterGainDb = fallback.masterGainDb
+                                        bands = fallback.bands
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar("Пресет удалён")
                                         }
-                                    ) {
-                                        Icon(Icons.Default.Delete, null, Modifier.size(16.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("Удалить", fontSize = 12.sp)
                                     }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = "Удалить",
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                 }
                             }
                         }
                     }
                 }
-
+                
                 // 3. Master Gain (Preamp) row
                 item {
                     Surface(
@@ -774,11 +777,26 @@ fun H3PeqApp(
             )
         }
 
-        if (showSaveAsDialog) {
+if (showSaveAsDialog) {
             SavePresetDialog(
                 initialName = if (selectedPreset.isBuiltIn) "${selectedPreset.name} Mod" else "${selectedPreset.name} (копия)",
+                canOverwrite = !selectedPreset.isBuiltIn,
+                currentPresetName = selectedPreset.name,
                 onDismiss = { showSaveAsDialog = false },
-                onSave = { name ->
+                onOverwrite = {
+                    val updated = repo.loadUserPresets().map { p ->
+                        if (p.id == selectedPreset.id) {
+                            p.copy(masterGainDb = masterGainDb, bands = bands).normalized()
+                        } else p
+                    }
+                    repo.saveUserPresets(updated)
+                    allPresets = repo.loadAllPresets()
+                    showSaveAsDialog = false
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Пресет «${selectedPreset.name}» обновлён")
+                    }
+                },
+                onSaveAsNew = { name ->
                     val newPreset = EqPreset(
                         id = "user_${UUID.randomUUID()}",
                         name = name.trim(),
@@ -1031,27 +1049,48 @@ private fun EditBandDialog(
 @Composable
 private fun SavePresetDialog(
     initialName: String,
+    canOverwrite: Boolean,
+    currentPresetName: String,
     onDismiss: () -> Unit,
-    onSave: (String) -> Unit
+    onOverwrite: () -> Unit,
+    onSaveAsNew: (String) -> Unit
 ) {
     var name by remember { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Сохранить пресет") },
         text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Название профиля") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (canOverwrite) {
+                    FilledTonalButton(
+                        onClick = onOverwrite,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Обновить «$currentPresetName»", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    HorizontalDivider(color = Color(0xFF334155))
+                    Text(
+                        text = "Или сохранить как новый профиль:",
+                        fontSize = 12.sp,
+                        color = Color(0xFF94A3B8)
+                    )
+                }
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Название профиля") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         },
         confirmButton = {
             Button(
                 enabled = name.trim().isNotEmpty(),
-                onClick = { onSave(name) }
-            ) { Text("Сохранить") }
+                onClick = { onSaveAsNew(name) }
+            ) { Text(if (canOverwrite) "Как новый" else "Сохранить") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Отмена") }
