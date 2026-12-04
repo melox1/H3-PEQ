@@ -1,3 +1,80 @@
 <resources>
     <string name="app_name">H3-Control</string>
+
+    <!-- Top bar & status -->
+    <string name="ready_to_send">Ready to send to DSP (%1$s)</string>
+    <string name="checking_connection">Checking connection (0310)…</string>
+    <string name="cd_check_connection">Check connection</string>
+    <string name="cd_bluetooth_device">Bluetooth device</string>
+    <string name="sending_bands">Sending 10 bands to H3…</string>
+    <string name="writing_dsp_progress">Writing to DSP: %1$d/%2$d…</string>
+    <string name="writing_dsp_button">Writing to DSP (%1$d/10)…</string>
+    <string name="apply_to_h3">Apply to SoundPEATS H3</string>
+    <string name="selected_device">Selected: %1$s (%2$s)</string>
+
+    <!-- Navigation -->
+    <string name="tab_control">Control</string>
+    <string name="tab_equalizer">Equalizer</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Permissions -->
+    <string name="bt_permission_needed">Bluetooth permission (“Nearby devices”) is required.</string>
+    <string name="grant">Grant</string>
+
+    <!-- Presets -->
+    <string name="presets">Presets</string>
+    <string name="presets_modified">Presets · %1$s (modified)</string>
+    <string name="cd_save">Save</string>
+    <string name="import_apo">Import APO</string>
+    <string name="export_apo">Export APO</string>
+    <string name="apo_copied">APO profile copied to clipboard</string>
+    <string name="preset_deleted">Preset deleted</string>
+    <string name="cd_delete">Delete</string>
+    <string name="preset_updated">Preset “%1$s” updated</string>
+    <string name="preset_saved">Saved preset “%1$s”</string>
+    <string name="copy_suffix">%1$s (copy)</string>
+
+    <!-- Master Gain & Bands -->
+    <string name="master_gain_title">Master Gain (Preamp)</string>
+    <string name="master_gain_subtitle">DSP clipping protection</string>
+    <string name="db_unit">dB</string>
+    <string name="hz_unit">Hz</string>
+    <string name="cd_auto_preamp">Auto Preamp</string>
+    <string name="bands_header">10 PEQ bands (tap for exact input)</string>
+    <string name="gain_step_hint">Gain step ±0.5</string>
+    <string name="band_info_slot">PK · Q %1$.2f · slot A%2$X</string>
+    <string name="cd_edit_band">Edit band</string>
+
+    <!-- Edit Band Dialog -->
+    <string name="edit_band_title">Band #%1$d (slot 0xA%2$X)</string>
+    <string name="label_freq">Frequency Fc (20 – 20000 Hz)</string>
+    <string name="label_gain">Gain (-12.0 .. +12.0 dB)</string>
+    <string name="label_q">Q-factor (0.1 – 15.0)</string>
+    <string name="done">Done</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Save Preset Dialog -->
+    <string name="save_preset_title">Save preset</string>
+    <string name="update_preset_btn">Update “%1$s”</string>
+    <string name="or_save_as_new">Or save as a new profile:</string>
+    <string name="profile_name">Profile name</string>
+    <string name="save_as_new">Save as new</string>
+    <string name="save">Save</string>
+
+    <!-- Import APO Dialog -->
+    <string name="import_apo_title">Import from squig.link / AutoEQ</string>
+    <string name="import_apo_desc">Paste text in Equalizer APO format (Preamp + up to 10 Filter ON PK lines).</string>
+    <string name="paste_clipboard">Paste from clipboard</string>
+    <string name="import_btn">Import</string>
+    <string name="imported_bands">Imported bands: %1$d, Preamp: %2$s dB</string>
+
+    <!-- Device Picker & Logs -->
+    <string name="device_dialog_title">Headphones &amp; RFCOMM</string>
+    <string name="bonded_devices">Paired Bluetooth devices:</string>
+    <string name="label_mac">MAC address</string>
+    <string name="label_rfcomm_channel">Fallback RFCOMM channel (11)</string>
+    <string name="prefer_direct_rfcomm">Prefer direct RFCOMM channel (instead of SPP UUID)</string>
+    <string name="apply">Apply</string>
+    <string name="gaia_log_title">GAIA v4 exchange log</string>
+    <string name="close">Close</string>
 </resources>
