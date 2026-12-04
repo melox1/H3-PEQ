@@ -87,4 +87,12 @@
     <string name="ldac_multipoint_note">LDAC и Multipoint взаимоисключающие: при включении Multipoint прошивка автоматически отключает LDAC.</string>
     <string name="syncing_earbuds">Обмен с наушниками…</string>
     <string name="refresh_state">Обновить состояние</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_modes">Режимы</string>
+    <string name="game_mode">Игровой режим</string>
+    <string name="disable_touch">Отключить сенсорное управление</string>
+    <string name="exchange_log">Лог обмена</string>
+    <string name="clear">Очистить</string>
+    <string name="log_empty">Лог пока пуст.</string>
 </resources>
