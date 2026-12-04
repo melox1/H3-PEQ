@@ -77,4 +77,14 @@
     <string name="apply">Применить</string>
     <string name="gaia_log_title">Лог обмена GAIA v4</string>
     <string name="close">Закрыть</string>
+
+    <!-- Control Screen -->
+    <string name="battery_left">Левый</string>
+    <string name="battery_right">Правый</string>
+    <string name="battery_case">Кейс</string>
+    <string name="anc_title">Шумоподавление</string>
+    <string name="codec_connection_title">Кодек и подключение</string>
+    <string name="ldac_multipoint_note">LDAC и Multipoint взаимоисключающие: при включении Multipoint прошивка автоматически отключает LDAC.</string>
+    <string name="syncing_earbuds">Обмен с наушниками…</string>
+    <string name="refresh_state">Обновить состояние</string>
 </resources>
