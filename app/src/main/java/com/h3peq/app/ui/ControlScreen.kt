@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.h3peq.app.R
 import com.h3peq.app.model.AncMode
-import com.h3peq.app.l.H3DeviceState
+import com.h3peq.app.model.H3DeviceState
 
 @Composable
 fun ControlScreen(
