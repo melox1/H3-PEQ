@@ -9,7 +9,7 @@
     <string name="sending_bands">Отправка 10 полос в H3…</string>
     <string name="writing_dsp_progress">Запись в DSP: %1$d/%2$d…</string>
     <string name="writing_dsp_button">Запись в DSP (%1$d/10)…</string>
-    <string name="apply_to_h3">Применить в SoundPEATS H3</string>
+    <string name="apply_to_h3">Залить EQ в SoundPEATS H3</string>
     <string name="selected_device">Выбрано: %1$s (%2$s)</string>
 
     <!-- Navigation -->
@@ -95,4 +95,13 @@
     <string name="exchange_log">Лог обмена</string>
     <string name="clear">Очистить</string>
     <string name="log_empty">Лог пока пуст.</string>
+
+    <!-- EQ Curve -->
+    <string name="eq_curve_title">АЧХ фильтров (20 Гц – 20 кГц)</string>
+    <string name="eq_curve_stats">Пик: %1$+.1f дБ | Запас: %2$+.1f дБ</string>
+
+    <!-- ANC Modes -->
+    <string name="anc_off">Выкл</string>
+    <string name="anc_on">ANC</string>
+    <string name="anc_transparency">Прозрачн.</string>
 </resources>
