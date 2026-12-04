@@ -1028,6 +1028,27 @@ private fun EditBandDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(-1.0, -0.5, -0.1, 0.1, 0.5, 1.0).forEach { step ->
+                        OutlinedButton(
+                            onClick = {
+                                val cur = qText.replace(',', '.').toDoubleOrNull() ?: band.q
+                                val next = (cur + step).coerceIn(0.1, 15.0)
+                                qText = String.format(Locale.US, "%.2f", next)
+                            },
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = if (step > 0) "+$step" else "$step",
+                                fontSize = 10.sp
+                            )
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
