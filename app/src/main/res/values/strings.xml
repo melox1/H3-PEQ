@@ -77,4 +77,14 @@
     <string name="apply">Apply</string>
     <string name="gaia_log_title">GAIA v4 exchange log</string>
     <string name="close">Close</string>
+
+    <!-- Control Screen -->
+    <string name="battery_left">Left</string>
+    <string name="battery_right">Right</string>
+    <string name="battery_case">Case</string>
+    <string name="anc_title">Noise Cancellation</string>
+    <string name="codec_connection_title">Codec &amp; Connection</string>
+    <string name="ldac_multipoint_note">LDAC and Multipoint are mutually exclusive: enabling Multipoint automatically disables LDAC in firmware.</string>
+    <string name="syncing_earbuds">Syncing with earbuds…</string>
+    <string name="refresh_state">Refresh state</string>
 </resources>
