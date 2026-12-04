@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.h3peq.app.R
 import com.h3peq.app.model.AncMode
-import com.h3peq.app.model.H3DeviceState
+import com.h3peq.app.l.H3DeviceState
 
 @Composable
 fun ControlScreen(
@@ -89,7 +89,11 @@ fun ControlScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = mode.label,
+                                    text = when (mode) {
+                                        AncMode.OFF -> stringResource(R.string.anc_off)
+                                        AncMode.ANC -> stringResource(R.string.anc_on)
+                                        AncMode.TRANSPARENCY -> stringResource(R.string.anc_transparency)
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                     maxLines = 1
