@@ -87,4 +87,12 @@
     <string name="ldac_multipoint_note">LDAC and Multipoint are mutually exclusive: enabling Multipoint automatically disables LDAC in firmware.</string>
     <string name="syncing_earbuds">Syncing with earbuds…</string>
     <string name="refresh_state">Refresh state</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_modes">Modes</string>
+    <string name="game_mode">Game mode</string>
+    <string name="disable_touch">Disable touch controls</string>
+    <string name="exchange_log">Exchange log</string>
+    <string name="clear">Clear</string>
+    <string name="log_empty">Log is empty.</string>
 </resources>
