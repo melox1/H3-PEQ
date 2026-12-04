@@ -1,0 +1,80 @@
+<resources>
+    <string name="app_name">H3-Control</string>
+
+    <!-- Top bar & status -->
+    <string name="ready_to_send">Готово к отправке в DSP (%1$s)</string>
+    <string name="checking_connection">Проверка связи (0310)…</string>
+    <string name="cd_check_connection">Проверить связь</string>
+    <string name="cd_bluetooth_device">Устройство Bluetooth</string>
+    <string name="sending_bands">Отправка 10 полос в H3…</string>
+    <string name="writing_dsp_progress">Запись в DSP: %1$d/%2$d…</string>
+    <string name="writing_dsp_button">Запись в DSP (%1$d/10)…</string>
+    <string name="apply_to_h3">Применить в SoundPEATS H3</string>
+    <string name="selected_device">Выбрано: %1$s (%2$s)</string>
+
+    <!-- Navigation -->
+    <string name="tab_control">Управление</string>
+    <string name="tab_equalizer">Эквалайзер</string>
+    <string name="tab_settings">Настройки</string>
+
+    <!-- Permissions -->
+    <string name="bt_permission_needed">Нужно разрешение Bluetooth («Устройства поблизости»).</string>
+    <string name="grant">Выдать</string>
+
+    <!-- Presets -->
+    <string name="presets">Пресеты</string>
+    <string name="presets_modified">Пресеты · %1$s (изменён)</string>
+    <string name="cd_save">Сохранить</string>
+    <string name="import_apo">Импорт APO</string>
+    <string name="export_apo">Экспорт APO</string>
+    <string name="apo_copied">APO-профиль скопирован в буфер</string>
+    <string name="preset_deleted">Пресет удалён</string>
+    <string name="cd_delete">Удалить</string>
+    <string name="preset_updated">Пресет «%1$s» обновлён</string>
+    <string name="preset_saved">Сохранён пресет «%1$s»</string>
+    <string name="copy_suffix">%1$s (копия)</string>
+
+    <!-- Master Gain & Bands -->
+    <string name="master_gain_title">Master Gain (Preamp)</string>
+    <string name="master_gain_subtitle">Защита DSP от клиппинга</string>
+    <string name="db_unit">дБ</string>
+    <string name="hz_unit">Гц</string>
+    <string name="cd_auto_preamp">Авто Preamp</string>
+    <string name="bands_header">10 полос PEQ (нажмите для точного ввода)</string>
+    <string name="gain_step_hint">Шаг Gain ±0.5</string>
+    <string name="band_info_slot">PK · Q %1$.2f · слот A%2$X</string>
+    <string name="cd_edit_band">Изменить полосу</string>
+
+    <!-- Edit Band Dialog -->
+    <string name="edit_band_title">Полоса #%1$d (слот 0xA%2$X)</string>
+    <string name="label_freq">Частота Fc (20 – 20000 Гц)</string>
+    <string name="label_gain">Усиление Gain (-12.0 .. +12.0 дБ)</string>
+    <string name="label_q">Добротность Q (0.1 – 15.0)</string>
+    <string name="done">Готово</string>
+    <string name="cancel">Отмена</string>
+
+    <!-- Save Preset Dialog -->
+    <string name="save_preset_title">Сохранить пресет</string>
+    <string name="update_preset_btn">Обновить «%1$s»</string>
+    <string name="or_save_as_new">Или сохранить как новый профиль:</string>
+    <string name="profile_name">Название профиля</string>
+    <string name="save_as_new">Как новый</string>
+    <string name="save">Сохранить</string>
+
+    <!-- Import APO Dialog -->
+    <string name="import_apo_title">Импорт из squig.link / AutoEQ</string>
+    <string name="import_apo_desc">Вставьте текст в формате Equalizer APO (Preamp + до 10 строк Filter ON PK).</string>
+    <string name="paste_clipboard">Вставить из буфера обмена</string>
+    <string name="import_btn">Импортировать</string>
+    <string name="imported_bands">Импортировано полос: %1$d, Preamp: %2$s дБ</string>
+
+    <!-- Device Picker & Logs -->
+    <string name="device_dialog_title">Наушники и RFCOMM</string>
+    <string name="bonded_devices">Сопряжённые Bluetooth-устройства:</string>
+    <string name="label_mac">MAC-адрес</string>
+    <string name="label_rfcomm_channel">Резервный канал RFCOMM (11)</string>
+    <string name="prefer_direct_rfcomm">Сначала прямой канал RFCOMM (вместо SPP UUID)</string>
+    <string name="apply">Применить</string>
+    <string name="gaia_log_title">Лог обмена GAIA v4</string>
+    <string name="close">Закрыть</string>
+</resources>
