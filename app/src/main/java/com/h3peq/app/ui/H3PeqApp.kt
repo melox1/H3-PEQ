@@ -548,7 +548,7 @@ fun H3PeqApp(
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), // <-- менять здесь
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 // Save (active blue when modified, gray disabled when not)
