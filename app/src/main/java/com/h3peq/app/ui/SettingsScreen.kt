@@ -8,10 +8,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.h3peq.app.R
 import com.h3peq.app.model.H3DeviceState
 
 @Composable
@@ -31,7 +33,7 @@ fun SettingsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Режимы (перенесено с 1-го экрана)
+        // Modes
         Card(shape = RoundedCornerShape(16.dp)) {
             Column(
                 modifier = Modifier
@@ -40,18 +42,18 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Режимы",
+                    text = stringResource(R.string.settings_modes),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 SettingsToggleRow(
-                    title = "Игровой режим",
+                    title = stringResource(R.string.game_mode),
                     checked = state.gameMode,
                     enabled = !isBusy,
                     onCheckedChange = onToggleGameMode
                 )
                 SettingsToggleRow(
-                    title = "Отключить сенсорное управление",
+                    title = stringResource(R.string.disable_touch),
                     checked = state.disableTouch,
                     enabled = !isBusy,
                     onCheckedChange = onToggleDisableTouch
@@ -59,7 +61,7 @@ fun SettingsScreen(
             }
         }
 
-        // Логи и диагностика
+        // Logs & diagnostics
         Card(shape = RoundedCornerShape(16.dp)) {
             Column(
                 modifier = Modifier
@@ -73,13 +75,13 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Лог обмена",
+                        text = stringResource(R.string.exchange_log),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     if (logs.isNotEmpty()) {
                         TextButton(onClick = onClearLogs) {
-                            Text("Очистить")
+                            Text(stringResource(R.string.clear))
                         }
                     }
                 }
@@ -94,7 +96,7 @@ fun SettingsScreen(
 
                 if (logs.isEmpty()) {
                     Text(
-                        text = "Лог пока пуст.",
+                        text = stringResource(R.string.log_empty),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
