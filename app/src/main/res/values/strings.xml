@@ -95,4 +95,13 @@
     <string name="exchange_log">Exchange log</string>
     <string name="clear">Clear</string>
     <string name="log_empty">Log is empty.</string>
+    
+    <!-- EQ Curve -->
+    <string name="eq_curve_title">Filter FR (20 Hz – 20 kHz)</string>
+    <string name="eq_curve_stats">Peak: %1$+.1f dB | Headroom: %2$+.1f dB</string>
+
+    <!-- ANC Modes -->
+    <string name="anc_off">Off</string>
+    <string name="anc_on">ANC</string>
+    <string name="anc_transparency">Transp.</string>
 </resources>
