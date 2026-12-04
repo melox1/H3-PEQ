@@ -7,11 +7,11 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,12 +34,12 @@ import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,11 +49,13 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -77,15 +79,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.h3peq.app.R
 import com.h3peq.app.bluetooth.BondedBtDevice
 import com.h3peq.app.bluetooth.BtActionResult
 import com.h3peq.app.bluetooth.H3BluetoothClient
+import com.h3peq.app.bt.H3ControlClient
 import com.h3peq.app.data.AppSettings
 import com.h3peq.app.data.PresetRepository
 import com.h3peq.app.data.WorkingDraft
@@ -93,11 +98,8 @@ import com.h3peq.app.dsp.BiquadMath
 import com.h3peq.app.model.BuiltInPresets
 import com.h3peq.app.model.EqBand
 import com.h3peq.app.model.EqPreset
-import com.h3peq.app.protocol.ApoParser
-import com.h3peq.app.bt.H3ControlClient
 import com.h3peq.app.model.H3DeviceState
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
+import com.h3peq.app.protocol.ApoParser
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.UUID
@@ -130,10 +132,11 @@ fun H3PeqApp(
     var allPresets by remember { mutableStateOf(repo.loadAllPresets()) }
     var settings by remember { mutableStateOf(repo.loadSettings()) }
     val controlClient = remember { H3ControlClient() }
-    var selectedTab by remember { mutableIntStateOf(1) } // 0 = Управление, 1 = Эквалайзер, 2 = Настройки
+    var selectedTab by remember { mutableIntStateOf(1) } // 0 = Control, 1 = Equalizer, 2 = Settings
     var deviceState by remember { mutableStateOf(H3DeviceState()) }
     var controlBusy by remember { mutableStateOf(false) }
     var controlStatus by remember { mutableStateOf("") }
+
     LaunchedEffect(hasBluetoothPermission, settings.deviceMac) {
         if (hasBluetoothPermission && settings.deviceMac.isBlank()) {
             val h3 = btClient.listBondedDevices().firstOrNull {
@@ -147,6 +150,7 @@ fun H3PeqApp(
             }
         }
     }
+
     val initialDraft = remember { repo.loadDraft() }
     val initialPreset = remember {
         val targetId = initialDraft?.selectedPresetId ?: BuiltInPresets.tiltedDfCustom.id
@@ -178,7 +182,9 @@ fun H3PeqApp(
 
     var isBusy by remember { mutableStateOf(false) }
     var progressSent by remember { mutableIntStateOf(0) }
-    var statusText by remember { mutableStateOf("Готово к отправке в DSP (${settings.deviceMac})") }
+    var statusText by remember {
+        mutableStateOf(context.getString(R.string.ready_to_send, settings.deviceMac))
+    }
     var statusIsError by remember { mutableStateOf(false) }
     var lastLogs by remember { mutableStateOf<List<String>>(emptyList()) }
 
@@ -199,25 +205,25 @@ fun H3PeqApp(
                         titleContentColor = Color(0xFFF8FAFC)
                     ),
                     title = {
-                      Row(
-                          verticalAlignment = Alignment.CenterVertically,
-                          horizontalArrangement = Arrangement.spacedBy(8.dp)
-                      ) {
-                          Text(
-                              text = "H3 PEQ",
-                              fontWeight = FontWeight.Bold,
-                              fontSize = 18.sp,
-                              maxLines = 1
-                          )
-                          Text(
-                              text = settings.deviceName,
-                              fontSize = 13.sp,
-                              color = Color(0xFF94A3B8),
-                              maxLines = 1,
-                              overflow = TextOverflow.Ellipsis
-                          )
-                      }
-                  },
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "H3 PEQ",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                maxLines = 1
+                            )
+                            Text(
+                                text = settings.deviceName,
+                                fontSize = 13.sp,
+                                color = Color(0xFF94A3B8),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    },
                     actions = {
                         IconButton(
                             enabled = !isBusy,
@@ -229,7 +235,7 @@ fun H3PeqApp(
                                 scope.launch {
                                     isBusy = true
                                     statusIsError = false
-                                    statusText = "Проверка связи (0310)..."
+                                    statusText = context.getString(R.string.checking_connection)
                                     val res = btClient.probe(
                                         settings.deviceMac,
                                         settings.rfcommChannel,
@@ -251,7 +257,10 @@ fun H3PeqApp(
                                 }
                             }
                         ) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Проверить связь")
+                            Icon(
+                                Icons.Default.Refresh,
+                                contentDescription = stringResource(R.string.cd_check_connection)
+                            )
                         }
                         IconButton(
                             enabled = !isBusy,
@@ -262,7 +271,10 @@ fun H3PeqApp(
                                 showDeviceDialog = true
                             }
                         ) {
-                            Icon(Icons.Default.Bluetooth, contentDescription = "Устройство Bluetooth")
+                            Icon(
+                                Icons.Default.Bluetooth,
+                                contentDescription = stringResource(R.string.cd_bluetooth_device)
+                            )
                         }
                     }
                 )
@@ -304,7 +316,6 @@ fun H3PeqApp(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    
                                 }
 
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -324,7 +335,7 @@ fun H3PeqApp(
                                             isBusy = true
                                             progressSent = 0
                                             statusIsError = false
-                                            statusText = "Отправка 10 полос в H3..."
+                                            statusText = context.getString(R.string.sending_bands)
                                             val res = btClient.applyEq(
                                                 macAddress = settings.deviceMac,
                                                 masterGainDb = masterGainDb,
@@ -333,7 +344,11 @@ fun H3PeqApp(
                                                 preferDirectChannel = settings.preferDirectChannel,
                                                 onProgress = { sent, total ->
                                                     progressSent = sent
-                                                    statusText = "Запись в DSP: $sent/$total..."
+                                                    statusText = context.getString(
+                                                        R.string.writing_dsp_progress,
+                                                        sent,
+                                                        total
+                                                    )
                                                 }
                                             )
                                             isBusy = false
@@ -359,7 +374,11 @@ fun H3PeqApp(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (isBusy) "Запись в DSP ($progressSent/10)..." else "Применить в SoundPEATS H3",
+                                        text = if (isBusy) {
+                                            stringResource(R.string.writing_dsp_button, progressSent)
+                                        } else {
+                                            stringResource(R.string.apply_to_h3)
+                                        },
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 15.sp
                                     )
@@ -373,19 +392,19 @@ fun H3PeqApp(
                             selected = selectedTab == 0,
                             onClick = { selectedTab = 0 },
                             icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                            label = { Text("Управление") }
+                            label = { Text(stringResource(R.string.tab_control)) }
                         )
                         NavigationBarItem(
                             selected = selectedTab == 1,
                             onClick = { selectedTab = 1 },
                             icon = { Icon(Icons.Default.GraphicEq, contentDescription = null) },
-                            label = { Text("Эквалайзер") }
+                            label = { Text(stringResource(R.string.tab_equalizer)) }
                         )
                         NavigationBarItem(
                             selected = selectedTab == 2,
                             onClick = { selectedTab = 2 },
                             icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                            label = { Text("Настройки") }
+                            label = { Text(stringResource(R.string.tab_settings)) }
                         )
                     }
                 }
@@ -455,282 +474,287 @@ fun H3PeqApp(
                     )
                 }
                 1 -> {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                if (!hasBluetoothPermission) {
-                    item {
-                        Surface(
-                            color = Color(0xFF451A03),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Color(0xFFF59E0B))
-                        ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                        contentPadding = PaddingValues(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (!hasBluetoothPermission) {
+                            item {
+                                Surface(
+                                    color = Color(0xFF451A03),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, Color(0xFFF59E0B))
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.bt_permission_needed),
+                                            fontSize = 12.sp,
+                                            color = Color(0xFFFEF3C7),
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TextButton(onClick = onRequestPermissions) {
+                                            Text(stringResource(R.string.grant), color = Color(0xFFFBBF24))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 1. Live frequency response curve
+                        item {
+                            EqCurveCard(bands = bands, masterGainDb = masterGainDb)
+                        }
+
+                        // 2. Preset chips & preset management
+                        item {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color(0xFF111827)
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = if (isModified) {
+                                                stringResource(R.string.presets_modified, selectedPreset.name)
+                                            } else {
+                                                stringResource(R.string.presets)
+                                            },
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = if (isModified) Color(0xFFFBBF24) else Color(0xFF94A3B8)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(6.dp))
+
+                                    FlowRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        allPresets.forEach { preset ->
+                                            val selected = preset.id == selectedPresetId
+                                            FilterChip(
+                                                selected = selected,
+                                                onClick = {
+                                                    selectedPresetId = preset.id
+                                                    masterGainDb = preset.masterGainDb
+                                                    bands = preset.bands
+                                                },
+                                                label = {
+                                                    Text(
+                                                        text = preset.name,
+                                                        fontSize = 12.sp
+                                                    )
+                                                },
+                                                colors = FilterChipDefaults.filterChipColors(
+                                                    selectedContainerColor = Color(0xFF0284C7),
+                                                    selectedLabelColor = Color.White
+                                                )
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceEvenly,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        // Save (active blue when modified, gray disabled when not)
+                                        OutlinedIconButton(
+                                            modifier = Modifier.size(36.dp),
+                                            enabled = isModified,
+                                            colors = IconButtonDefaults.outlinedIconButtonColors(
+                                                contentColor = Color(0xFF38BDF8),
+                                                disabledContentColor = Color(0xFF475569)
+                                            ),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (isModified) Color(0xFF38BDF8).copy(alpha = 0.6f) else Color(0xFF334155)
+                                            ),
+                                            onClick = { showSaveAsDialog = true }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Save,
+                                                contentDescription = stringResource(R.string.cd_save),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+
+                                        OutlinedButton(
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                            onClick = { showImportDialog = true }
+                                        ) {
+                                            Icon(Icons.Default.ContentPaste, null, Modifier.size(15.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(stringResource(R.string.import_apo), fontSize = 12.sp, maxLines = 1)
+                                        }
+
+                                        OutlinedButton(
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                            onClick = {
+                                                val apoText = ApoParser.export(
+                                                    selectedPreset.copy(masterGainDb = masterGainDb, bands = bands)
+                                                )
+                                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                cm.setPrimaryClip(ClipData.newPlainText("H3 PEQ APO", apoText))
+                                                scope.launch {
+                                                    snackbarHostState.showSnackbar(context.getString(R.string.apo_copied))
+                                                }
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.ContentCopy, null, Modifier.size(15.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(stringResource(R.string.export_apo), fontSize = 12.sp, maxLines = 1)
+                                        }
+
+                                        // Delete (always visible: red for user presets, gray disabled for built-in)
+                                        val canDelete = !selectedPreset.isBuiltIn
+                                        OutlinedIconButton(
+                                            modifier = Modifier.size(36.dp),
+                                            enabled = canDelete,
+                                            colors = IconButtonDefaults.outlinedIconButtonColors(
+                                                contentColor = Color(0xFFF87171),
+                                                disabledContentColor = Color(0xFF475569)
+                                            ),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (canDelete) Color(0xFFF87171).copy(alpha = 0.5f) else Color(0xFF334155)
+                                            ),
+                                            onClick = {
+                                                val remaining = repo.loadUserPresets().filterNot { it.id == selectedPreset.id }
+                                                repo.saveUserPresets(remaining)
+                                                allPresets = repo.loadAllPresets()
+                                                val fallback = BuiltInPresets.tiltedDfCustom
+                                                selectedPresetId = fallback.id
+                                                masterGainDb = fallback.masterGainDb
+                                                bands = fallback.bands
+                                                scope.launch {
+                                                    snackbarHostState.showSnackbar(context.getString(R.string.preset_deleted))
+                                                }
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = stringResource(R.string.cd_delete),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 3. Master Gain (Preamp) row
+                        item {
+                            val dbUnit = stringResource(R.string.db_unit)
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color(0xFF111827)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column {
+                                        Text(
+                                            text = stringResource(R.string.master_gain_title),
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.master_gain_subtitle),
+                                            fontSize = 11.sp,
+                                            color = Color(0xFF64748B)
+                                        )
+                                    }
+
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(
+                                            modifier = Modifier.size(34.dp),
+                                            onClick = {
+                                                masterGainDb = ((masterGainDb - 0.5).coerceIn(-12.0, 12.0) * 10.0).roundToInt() / 10.0
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.Remove, contentDescription = "-0.5 dB")
+                                        }
+                                        Text(
+                                            text = String.format(Locale.US, "%+.1f %s", masterGainDb, dbUnit),
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 15.sp,
+                                            color = Color(0xFFF59E0B),
+                                            modifier = Modifier.padding(horizontal = 4.dp)
+                                        )
+                                        IconButton(
+                                            modifier = Modifier.size(34.dp),
+                                            onClick = {
+                                                masterGainDb = ((masterGainDb + 0.5).coerceIn(-12.0, 12.0) * 10.0).roundToInt() / 10.0
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.Add, contentDescription = "+0.5 dB")
+                                        }
+                                        IconButton(
+                                            modifier = Modifier.size(34.dp),
+                                            onClick = {
+                                                masterGainDb = BiquadMath.recommendedMasterGainDb(bands)
+                                            }
+                                        ) {
+                                            Icon(
+                                                Icons.Default.AutoFixHigh,
+                                                contentDescription = stringResource(R.string.cd_auto_preamp),
+                                                tint = Color(0xFF38BDF8)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 4. Band list header
+                        item {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                                    .padding(horizontal = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(
-                                    text = "Нужно разрешение Bluetooth («Устройства поблизости»).",
-                                    fontSize = 12.sp,
-                                    color = Color(0xFFFEF3C7),
-                                    modifier = Modifier.weight(1f)
-                                )
-                                TextButton(onClick = onRequestPermissions) {
-                                    Text("Выдать", color = Color(0xFFFBBF24))
-                                }
+                                Text(stringResource(R.string.bands_header), fontSize = 12.sp, color = Color(0xFF94A3B8))
+                                Text(stringResource(R.string.gain_step_hint), fontSize = 11.sp, color = Color(0xFF64748B))
                             }
                         }
-                    }
-                }
 
-                // 1. Live frequency response curve
-                item {
-                    EqCurveCard(bands = bands, masterGainDb = masterGainDb)
-                }
-
-                // 2. Preset chips & preset management
-                item {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF111827)
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = if (isModified) "Пресеты · ${selectedPreset.name} (изменён)" else "Пресеты",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = if (isModified) Color(0xFFFBBF24) else Color(0xFF94A3B8)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            FlowRow(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                allPresets.forEach { preset ->
-                                    val selected = preset.id == selectedPresetId
-                                    FilterChip(
-                                        selected = selected,
-                                        onClick = {
-                                            selectedPresetId = preset.id
-                                            masterGainDb = preset.masterGainDb
-                                            bands = preset.bands
-                                        },
-                                        label = {
-                                            Text(
-                                                text = preset.name,
-                                                fontSize = 12.sp
-                                            )
-                                        },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = Color(0xFF0284C7),
-                                            selectedLabelColor = Color.White
-                                        )
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                // Save (active blue when modified, gray disabled when not)
-                                OutlinedIconButton(
-                                    modifier = Modifier.size(36.dp),
-                                    enabled = isModified,
-                                    colors = IconButtonDefaults.outlinedIconButtonColors(
-                                        contentColor = Color(0xFF38BDF8),
-                                        disabledContentColor = Color(0xFF475569)
-                                    ),
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (isModified) Color(0xFF38BDF8).copy(alpha = 0.6f) else Color(0xFF334155)
-                                    ),
-                                    onClick = { showSaveAsDialog = true }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Save,
-                                        contentDescription = "Сохранить",
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-
-                                OutlinedButton(
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                    onClick = { showImportDialog = true }
-                                ) {
-                                    Icon(Icons.Default.ContentPaste, null, Modifier.size(15.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Импорт APO", fontSize = 12.sp, maxLines = 1)
-                                }
-
-                                OutlinedButton(
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                    onClick = {
-                                        val apoText = ApoParser.export(
-                                            selectedPreset.copy(masterGainDb = masterGainDb, bands = bands)
-                                        )
-                                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        cm.setPrimaryClip(ClipData.newPlainText("H3 PEQ APO", apoText))
-                                        scope.launch {
-                                            snackbarHostState.showSnackbar("APO-профиль скопирован в буфер")
-                                        }
+                        // 5. 10 parametric band rows
+                        itemsIndexed(bands) { index, band ->
+                            BandRow(
+                                index = index,
+                                band = band,
+                                onEditClick = { editingBandIndex = index },
+                                onGainStep = { delta ->
+                                    bands = bands.mapIndexed { i, b ->
+                                        if (i == index) b.copy(gainDb = b.gainDb + delta).normalized() else b
                                     }
-                                ) {
-                                    Icon(Icons.Default.ContentCopy, null, Modifier.size(15.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Экспорт APO", fontSize = 12.sp, maxLines = 1)
                                 }
-
-                                // Delete (always visible: red for user presets, gray disabled for built-in)
-                                val canDelete = !selectedPreset.isBuiltIn
-                                OutlinedIconButton(
-                                    modifier = Modifier.size(36.dp),
-                                    enabled = canDelete,
-                                    colors = IconButtonDefaults.outlinedIconButtonColors(
-                                        contentColor = Color(0xFFF87171),
-                                        disabledContentColor = Color(0xFF475569)
-                                    ),
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (canDelete) Color(0xFFF87171).copy(alpha = 0.5f) else Color(0xFF334155)
-                                    ),
-                                    onClick = {
-                                        val remaining = repo.loadUserPresets().filterNot { it.id == selectedPreset.id }
-                                        repo.saveUserPresets(remaining)
-                                        allPresets = repo.loadAllPresets()
-                                        val fallback = BuiltInPresets.tiltedDfCustom
-                                        selectedPresetId = fallback.id
-                                        masterGainDb = fallback.masterGainDb
-                                        bands = fallback.bands
-                                        scope.launch {
-                                            snackbarHostState.showSnackbar("Пресет удалён")
-                                        }
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = "Удалить",
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
+                            )
                         }
                     }
-                }
-                
-                // 3. Master Gain (Preamp) row
-                item {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF111827)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Master Gain (Preamp)",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    text = "Защита DSP от клиппинга",
-                                    fontSize = 11.sp,
-                                    color = Color(0xFF64748B)
-                                )
-                            }
-
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(
-                                    modifier = Modifier.size(34.dp),
-                                    onClick = {
-                                        masterGainDb = ((masterGainDb - 0.5).coerceIn(-12.0, 12.0) * 10.0).roundToInt() / 10.0
-                                    }
-                                ) {
-                                    Icon(Icons.Default.Remove, contentDescription = "-0.5 dB")
-                                }
-                                Text(
-                                    text = String.format(Locale.US, "%+.1f дБ", masterGainDb),
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    color = Color(0xFFF59E0B),
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
-                                IconButton(
-                                    modifier = Modifier.size(34.dp),
-                                    onClick = {
-                                        masterGainDb = ((masterGainDb + 0.5).coerceIn(-12.0, 12.0) * 10.0).roundToInt() / 10.0
-                                    }
-                                ) {
-                                    Icon(Icons.Default.Add, contentDescription = "+0.5 dB")
-                                }
-                                IconButton(
-                                    modifier = Modifier.size(34.dp),
-                                    onClick = {
-                                        masterGainDb = BiquadMath.recommendedMasterGainDb(bands)
-                                    }
-                                ) {
-                                    Icon(
-                                        Icons.Default.AutoFixHigh,
-                                        contentDescription = "Авто Preamp",
-                                        tint = Color(0xFF38BDF8)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 4. Band list header
-                item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("10 полос PEQ (нажмите для точного ввода)", fontSize = 12.sp, color = Color(0xFF94A3B8))
-                        Text("Шаг Gain ±0.5", fontSize = 11.sp, color = Color(0xFF64748B))
-                    }
-                }
-
-                // 5. 10 parametric band rows
-                itemsIndexed(bands) { index, band ->
-                    BandRow(
-                        index = index,
-                        band = band,
-                        onEditClick = { editingBandIndex = index },
-                        onGainStep = { delta ->
-                            bands = bands.mapIndexed { i, b ->
-                                if (i == index) b.copy(gainDb = b.gainDb + delta).normalized() else b
-                            }
-                        }
-                    )
-                }
-            }
                 }
                 2 -> Box(modifier = Modifier.padding(paddingValues)) {
                     SettingsScreen(
@@ -777,9 +801,13 @@ fun H3PeqApp(
             )
         }
 
-if (showSaveAsDialog) {
+        if (showSaveAsDialog) {
             SavePresetDialog(
-                initialName = if (selectedPreset.isBuiltIn) "${selectedPreset.name} Mod" else "${selectedPreset.name} (копия)",
+                initialName = if (selectedPreset.isBuiltIn) {
+                    "${selectedPreset.name} Mod"
+                } else {
+                    context.getString(R.string.copy_suffix, selectedPreset.name)
+                },
                 canOverwrite = !selectedPreset.isBuiltIn,
                 currentPresetName = selectedPreset.name,
                 onDismiss = { showSaveAsDialog = false },
@@ -793,7 +821,9 @@ if (showSaveAsDialog) {
                     allPresets = repo.loadAllPresets()
                     showSaveAsDialog = false
                     scope.launch {
-                        snackbarHostState.showSnackbar("Пресет «${selectedPreset.name}» обновлён")
+                        snackbarHostState.showSnackbar(
+                            context.getString(R.string.preset_updated, selectedPreset.name)
+                        )
                     }
                 },
                 onSaveAsNew = { name ->
@@ -810,7 +840,9 @@ if (showSaveAsDialog) {
                     selectedPresetId = newPreset.id
                     showSaveAsDialog = false
                     scope.launch {
-                        snackbarHostState.showSnackbar("Сохранён пресет «${newPreset.name}»")
+                        snackbarHostState.showSnackbar(
+                            context.getString(R.string.preset_saved, newPreset.name)
+                        )
                     }
                 }
             )
@@ -825,7 +857,13 @@ if (showSaveAsDialog) {
                     bands = parsed.bands
                     showImportDialog = false
                     val msg = buildString {
-                        append("Импортировано полос: ${parsed.parsedCount}, Preamp: ${String.format(Locale.US, "%+.1f", parsed.masterGainDb)} дБ")
+                        append(
+                            context.getString(
+                                R.string.imported_bands,
+                                parsed.parsedCount,
+                                String.format(Locale.US, "%+.1f", parsed.masterGainDb)
+                            )
+                        )
                         if (parsed.warnings.isNotEmpty()) {
                             append(". ").append(parsed.warnings.first())
                         }
@@ -843,7 +881,11 @@ if (showSaveAsDialog) {
                 onSave = { newSettings ->
                     settings = newSettings
                     repo.saveSettings(newSettings)
-                    statusText = "Выбрано: ${newSettings.deviceName} (${newSettings.deviceMac})"
+                    statusText = context.getString(
+                        R.string.selected_device,
+                        newSettings.deviceName,
+                        newSettings.deviceMac
+                    )
                     statusIsError = false
                     showDeviceDialog = false
                 }
@@ -853,7 +895,7 @@ if (showSaveAsDialog) {
         if (showLogsDialog) {
             AlertDialog(
                 onDismissRequest = { showLogsDialog = false },
-                title = { Text("Лог обмена GAIA v4") },
+                title = { Text(stringResource(R.string.gaia_log_title)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         lastLogs.forEach { line ->
@@ -866,7 +908,9 @@ if (showSaveAsDialog) {
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showLogsDialog = false }) { Text("Закрыть") }
+                    TextButton(onClick = { showLogsDialog = false }) {
+                        Text(stringResource(R.string.close))
+                    }
                 }
             )
         }
@@ -880,6 +924,7 @@ private fun BandRow(
     onEditClick: () -> Unit,
     onGainStep: (Double) -> Unit
 ) {
+    val hzUnit = stringResource(R.string.hz_unit)
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = Color(0xFF111827),
@@ -906,9 +951,9 @@ private fun BandRow(
             // Fc & Q
             Column(modifier = Modifier.weight(1f)) {
                 val fcLabel = if (band.fcHz % 1.0 == 0.0) {
-                    "${band.fcHz.toInt()} Гц"
+                    "${band.fcHz.toInt()} $hzUnit"
                 } else {
-                    String.format(Locale.US, "%.1f Гц", band.fcHz)
+                    String.format(Locale.US, "%.1f %s", band.fcHz, hzUnit)
                 }
                 Text(
                     text = fcLabel,
@@ -917,7 +962,7 @@ private fun BandRow(
                     color = Color(0xFFF8FAFC)
                 )
                 Text(
-                    text = String.format(Locale.US, "PK · Q %.2f · слот A%X", band.q, index + 1),
+                    text = stringResource(R.string.band_info_slot, band.q, index + 1),
                     fontSize = 11.sp,
                     color = Color(0xFF94A3B8)
                 )
@@ -956,7 +1001,12 @@ private fun BandRow(
                 modifier = Modifier.size(32.dp),
                 onClick = onEditClick
             ) {
-                Icon(Icons.Default.Edit, contentDescription = "Изменить полосу", tint = Color(0xFF64748B), modifier = Modifier.size(16.dp))
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.cd_edit_band),
+                    tint = Color(0xFF64748B),
+                    modifier = Modifier.size(16.dp)
+                )
             }
         }
     }
@@ -980,13 +1030,13 @@ private fun EditBandDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Полоса #${index + 1} (слот 0xA${String.format(Locale.US, "%X", index + 1)})") },
+        title = { Text(stringResource(R.string.edit_band_title, index + 1, index + 1)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = fcText,
                     onValueChange = { fcText = it },
-                    label = { Text("Частота Fc (20 – 20000 Гц)") },
+                    label = { Text(stringResource(R.string.label_freq)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
@@ -994,7 +1044,7 @@ private fun EditBandDialog(
                 OutlinedTextField(
                     value = gainText,
                     onValueChange = { gainText = it },
-                    label = { Text("Усиление Gain (-12.0 .. +12.0 дБ)") },
+                    label = { Text(stringResource(R.string.label_gain)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     modifier = Modifier.fillMaxWidth()
@@ -1023,7 +1073,7 @@ private fun EditBandDialog(
                 OutlinedTextField(
                     value = qText,
                     onValueChange = { qText = it },
-                    label = { Text("Добротность Q (0.1 – 15.0)") },
+                    label = { Text(stringResource(R.string.label_q)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
@@ -1059,10 +1109,10 @@ private fun EditBandDialog(
                     val q = qText.replace(',', '.').toDoubleOrNull() ?: band.q
                     onSave(EqBand(fc, g, q))
                 }
-            ) { Text("Готово") }
+            ) { Text(stringResource(R.string.done)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -1079,7 +1129,7 @@ private fun SavePresetDialog(
     var name by remember { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Сохранить пресет") },
+        title = { Text(stringResource(R.string.save_preset_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (canOverwrite) {
@@ -1089,11 +1139,15 @@ private fun SavePresetDialog(
                     ) {
                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Обновить «$currentPresetName»", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            text = stringResource(R.string.update_preset_btn, currentPresetName),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                     HorizontalDivider(color = Color(0xFF334155))
                     Text(
-                        text = "Или сохранить как новый профиль:",
+                        text = stringResource(R.string.or_save_as_new),
                         fontSize = 12.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -1101,7 +1155,7 @@ private fun SavePresetDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Название профиля") },
+                    label = { Text(stringResource(R.string.profile_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1111,10 +1165,15 @@ private fun SavePresetDialog(
             Button(
                 enabled = name.trim().isNotEmpty(),
                 onClick = { onSaveAsNew(name) }
-            ) { Text(if (canOverwrite) "Как новый" else "Сохранить") }
+            ) {
+                Text(
+                    if (canOverwrite) stringResource(R.string.save_as_new)
+                    else stringResource(R.string.save)
+                )
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -1128,11 +1187,11 @@ private fun ImportApoDialog(
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Импорт из squig.link / AutoEQ") },
+        title = { Text(stringResource(R.string.import_apo_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Вставьте текст в формате Equalizer APO (Preamp + до 10 строк Filter ON PK).",
+                    text = stringResource(R.string.import_apo_desc),
                     fontSize = 12.sp,
                     color = Color(0xFF94A3B8)
                 )
@@ -1145,12 +1204,12 @@ private fun ImportApoDialog(
                 ) {
                     Icon(Icons.Default.ContentPaste, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Вставить из буфера обмена", fontSize = 12.sp)
+                    Text(stringResource(R.string.paste_clipboard), fontSize = 12.sp)
                 }
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-placeholder = {
+                    placeholder = {
                         Text(
                             "Preamp: -2.5 dB\nFilter 1: ON PK Fc 50 Hz Gain 3.0 dB Q 1.0",
                             fontSize = 11.sp
@@ -1169,10 +1228,10 @@ placeholder = {
                     val res = ApoParser.parse(text)
                     onImport(res)
                 }
-            ) { Text("Импортировать") }
+            ) { Text(stringResource(R.string.import_btn)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -1191,11 +1250,11 @@ private fun DevicePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Наушники и RFCOMM") },
+        title = { Text(stringResource(R.string.device_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (bondedDevices.isNotEmpty()) {
-                    Text("Сопряжённые Bluetooth-устройства:", fontSize = 12.sp, color = Color(0xFF94A3B8))
+                    Text(stringResource(R.string.bonded_devices), fontSize = 12.sp, color = Color(0xFF94A3B8))
                     Column(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -1225,14 +1284,14 @@ private fun DevicePickerDialog(
                 OutlinedTextField(
                     value = mac,
                     onValueChange = { mac = it },
-                    label = { Text("MAC-адрес") },
+                    label = { Text(stringResource(R.string.label_mac)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = channelText,
                     onValueChange = { channelText = it },
-                    label = { Text("Резервный канал RFCOMM (11)") },
+                    label = { Text(stringResource(R.string.label_rfcomm_channel)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
@@ -1244,7 +1303,7 @@ private fun DevicePickerDialog(
                         .clickable { preferDirect = !preferDirect }
                 ) {
                     Checkbox(checked = preferDirect, onCheckedChange = { preferDirect = it })
-                    Text("Сначала прямой канал RFCOMM (вместо SPP UUID)", fontSize = 12.sp)
+                    Text(stringResource(R.string.prefer_direct_rfcomm), fontSize = 12.sp)
                 }
             }
         },
@@ -1261,10 +1320,10 @@ private fun DevicePickerDialog(
                         )
                     )
                 }
-            ) { Text("Применить") }
+            ) { Text(stringResource(R.string.apply)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
