@@ -26,9 +26,10 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.h3peq.app.R
 import com.h3peq.app.dsp.BiquadMath
 import com.h3peq.app.model.EqBand
-import java.util.Locale
 import kotlin.math.log10
 import kotlin.math.roundToInt
 
@@ -73,18 +74,13 @@ fun EqCurveCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "АЧХ фильтров (20 Гц – 20 кГц)",
+                    text = stringResource(R.string.eq_curve_title),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color(0xFF94A3B8)
                 )
                 val headroomColor = if (headroom >= -0.05) Color(0xFF34D399) else Color(0xFFF87171)
                 Text(
-                    text = String.format(
-                        Locale.US,
-                        "Пик: %+.1f дБ  |  Запас: %+.1f дБ",
-                        maxPeak,
-                        headroom
-                    ),
+                    text = stringResource(R.string.eq_curve_stats, maxPeak, headroom),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     color = headroomColor
