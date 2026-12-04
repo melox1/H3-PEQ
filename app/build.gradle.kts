@@ -12,8 +12,11 @@ android {
         applicationId = "com.h3peq.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        val propVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull()
+        val propVersionName = project.findProperty("versionName") as String?
+
+        versionCode = propVersionCode ?: 3
+        versionName = propVersionName ?: "0.3-dev"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
