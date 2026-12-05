@@ -97,8 +97,12 @@
     <string name="log_empty">Log is empty.</string>
     
     <!-- EQ Curve -->
-    <string name="eq_curve_title">Filter FR (20 Hz – 20 kHz)</string>
+    <string name="eq_curve_title">Filter FR</string>
     <string name="eq_curve_stats">Peak: %1$+.1f dB | Headroom: %2$+.1f dB</string>
+    <string name="eq_dsp_flat_info_desc">DSP baseline info</string>
+    <string name="eq_dsp_flat_info_title">DSP Baseline Curve</string>
+    <string name="eq_dsp_flat_info_body">All presets are applied on top of \"DSP Flat\" (all filters at 0 dB). This does not match the stock SoundPEATS Classic profile used in most squig.link measurements — effectively, DSP Flat is the Classic profile with its built-in filters subtracted.</string>
+    <string name="ok">OK</string>
 
     <!-- ANC Modes -->
     <string name="anc_off">Off</string>
