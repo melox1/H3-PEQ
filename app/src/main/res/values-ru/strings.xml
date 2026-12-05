@@ -132,4 +132,12 @@
     <string name="apo_warn_skipped_non_pk">Пропущено фильтров не-PK (LSC/HSC): %1$d — H3 поддерживает только PK.</string>
     <string name="apo_warn_too_many_bands">Найдено %1$d полос — взяты первые 10.</string>
     <string name="apo_warn_no_filters">Не найдено ни одного активного фильтра формата \'Filter N: ON PK Fc ... Gain ... Q ...\'.</string>
+
+    <!-- Bluetooth Control Client -->
+    <string name="err_bt_unavailable">Bluetooth недоступен</string>
+    <string name="err_select_h3_first">Сначала выберите SoundPEATS H3</string>
+    <string name="status_state_updated">Состояние обновлено</string>
+    <string name="err_spp_format">Ошибка SPP: %1$s</string>
+    <string name="status_applied">Применено</string>
+    <string name="status_applied_readback">Применено (get=%1$s)</string>
 </resources>
