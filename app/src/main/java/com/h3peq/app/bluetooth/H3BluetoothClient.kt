@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
+import com.h3peq.app.R
 import com.h3peq.app.model.EqBand
 import com.h3peq.app.protocol.GaiaV4Protocol
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,12 @@ class H3BluetoothClient(private val context: Context) {
         val adapter = getAdapter() ?: return emptyList()
         return try {
             adapter.bondedDevices.orEmpty()
-                .map { BondedBtDevice(name = it.name ?: "Без имени", address = it.address) }
+                .map {
+                    BondedBtDevice(
+                        name = it.name ?: context.getString(R.string.bt_unnamed_device),
+                        address = it.address
+                    )
+                }
                 .sortedWith(
                     compareByDescending<BondedBtDevice> {
                         it.name.contains("H3", ignoreCase = true) ||
@@ -60,20 +66,20 @@ class H3BluetoothClient(private val context: Context) {
         preferDirectChannel: Boolean = false
     ): BtActionResult = withContext(Dispatchers.IO) {
         val adapter = getAdapter()
-            ?: return@withContext BtActionResult.Failure("Bluetooth-адаптер недоступен.")
+            ?: return@withContext BtActionResult.Failure(context.getString(R.string.bt_err_adapter_unavailable))
         if (!adapter.isEnabled) {
-            return@withContext BtActionResult.Failure("Включите Bluetooth на смартфоне.")
+            return@withContext BtActionResult.Failure(context.getString(R.string.bt_err_disabled))
         }
 
         val device = try {
             adapter.getRemoteDevice(macAddress.trim().uppercase())
-        } catch (e: IllegalArgumentException) {
-            return@withContext BtActionResult.Failure("Некорректный MAC-адрес: $macAddress")
+        } catch (_: IllegalArgumentException) {
+            return@withContext BtActionResult.Failure(context.getString(R.string.bt_err_invalid_mac, macAddress))
         }
 
         val conn = openSocket(adapter, device, channel, preferDirectChannel)
             ?: return@withContext BtActionResult.Failure(
-                "Не удалось открыть RFCOMM-канал к $macAddress. Убедитесь, что H3 подключены, а PeatsAudio/OpenPeats закрыты."
+                context.getString(R.string.bt_err_rfcomm_open_failed, macAddress)
             )
 
         val (socket, transportName) = conn
@@ -87,27 +93,27 @@ class H3BluetoothClient(private val context: Context) {
 
             val resp = readAvailableWithTimeout(input, timeoutMs = 1200)
             if (resp.isEmpty()) {
-                BtActionResult.Failure("Подключено ($transportName), но наушники не ответили на 0310 (timeout).")
+                BtActionResult.Failure(context.getString(R.string.bt_err_probe_timeout, transportName))
             } else {
                 val frame = GaiaV4Protocol.parseFrame(resp)
                 val hex = GaiaV4Protocol.toHex(resp)
                 if (frame != null && frame.isSuccessAck) {
                     val ancState = frame.payload.getOrNull(1)?.let { it.toInt() and 0xFF }
                     BtActionResult.Success(
-                        summary = "Связь OK ($transportName), ANC=0x%02X".format(ancState ?: 0),
+                        summary = context.getString(R.string.bt_probe_ok, transportName, ancState ?: 0),
                         transportUsed = transportName,
                         details = listOf("RX: $hex")
                     )
                 } else {
                     BtActionResult.Success(
-                        summary = "Ответ получен ($transportName): $hex",
+                        summary = context.getString(R.string.bt_probe_response, transportName, hex),
                         transportUsed = transportName,
                         details = listOf("RX: $hex")
                     )
                 }
             }
         } catch (e: IOException) {
-            BtActionResult.Failure("Ошибка обмена: ${e.message}")
+            BtActionResult.Failure(context.getString(R.string.bt_err_io, e.message ?: ""))
         } finally {
             try {
                 socket.close()
@@ -126,23 +132,23 @@ class H3BluetoothClient(private val context: Context) {
         onProgress: (sent: Int, total: Int) -> Unit = { _, _ -> }
     ): BtActionResult = withContext(Dispatchers.IO) {
         if (bands.size != 10) {
-            return@withContext BtActionResult.Failure("Требуется ровно 10 полос (получено ${bands.size}).")
+            return@withContext BtActionResult.Failure(context.getString(R.string.bt_err_bands_count, bands.size))
         }
         val adapter = getAdapter()
-            ?: return@withContext BtActionResult.Failure("Bluetooth-адаптер недоступен.")
+            ?: return@withContext BtActionResult.Failure(context.getString(R.string.bt_err_adapter_unavailable))
         if (!adapter.isEnabled) {
-            return@withContext BtActionResult.Failure("Включите Bluetooth на смартфоне.")
+            return@withContext BtActionResult.Failure(context.getString(R.string.bt_err_disabled))
         }
 
         val device = try {
             adapter.getRemoteDevice(macAddress.trim().uppercase())
         } catch (_: IllegalArgumentException) {
-            return@withContext BtActionResult.Failure("Некорректный MAC-адрес: $macAddress")
+            return@withContext BtActionResult.Failure(context.getString(R.string.bt_err_invalid_mac, macAddress))
         }
 
         val conn = openSocket(adapter, device, channel, preferDirectChannel)
             ?: return@withContext BtActionResult.Failure(
-                "Нет RFCOMM-подключения к $macAddress. Проверьте, что H3 подключены и не заняты другим приложением."
+                context.getString(R.string.bt_err_no_rfcomm, macAddress)
             )
 
         val (socket, transportName) = conn
@@ -162,18 +168,33 @@ class H3BluetoothClient(private val context: Context) {
                 val resp = readAvailableWithTimeout(input, timeoutMs = 900)
                 val frame = GaiaV4Protocol.parseFrame(resp)
                 val isAckOk = frame != null &&
-                 frame.vendorId == GaiaV4Protocol.VENDOR_EQ &&
-                 (
-                     (frame.cmdId == 0x0F81 && (frame.statusByte == 0x01 || frame.statusByte == 0x00)) ||
-                         (frame.cmdId == (GaiaV4Protocol.CMD_APPLY_EQ_V1 or 0x8000) && frame.statusByte == 0x00)
-                     )
+                    frame.vendorId == GaiaV4Protocol.VENDOR_EQ &&
+                    (
+                        (frame.cmdId == 0x0F81 && (frame.statusByte == 0x01 || frame.statusByte == 0x00)) ||
+                            (frame.cmdId == (GaiaV4Protocol.CMD_APPLY_EQ_V1 or 0x8000) && frame.statusByte == 0x00)
+                        )
 
-             if (isAckOk) {
-                 okCount++
-                 logs.add("#${idx + 1} ${band.fcHz.toInt()} Гц -> OK (%04X:%02X)".format(frame.cmdId, frame.statusByte ?: 0))
-             } else {
+                if (isAckOk) {
+                    okCount++
+                    logs.add(
+                        context.getString(
+                            R.string.bt_log_band_ok,
+                            idx + 1,
+                            band.fcHz.toInt(),
+                            frame.cmdId,
+                            frame.statusByte ?: 0
+                        )
+                    )
+                } else {
                     val hex = if (resp.isEmpty()) "timeout" else GaiaV4Protocol.toHex(resp)
-                    logs.add("#${idx + 1} ${band.fcHz.toInt()} Гц -> RX: $hex")
+                    logs.add(
+                        context.getString(
+                            R.string.bt_log_band_rx,
+                            idx + 1,
+                            band.fcHz.toInt(),
+                            hex
+                        )
+                    )
                 }
 
                 onProgress(idx + 1, 10)
@@ -182,23 +203,26 @@ class H3BluetoothClient(private val context: Context) {
 
             if (okCount == 10) {
                 BtActionResult.Success(
-                    summary = "Записано в DSP: 10/10 полос OK ($transportName)",
+                    summary = context.getString(R.string.bt_apply_ok, transportName),
                     transportUsed = transportName,
                     details = logs
                 )
             } else if (okCount > 0) {
                 BtActionResult.Failure(
-                    error = "Подтверждено только $okCount/10 полос ($transportName). Повторите отправку.",
+                    error = context.getString(R.string.bt_apply_partial, okCount, transportName),
                     details = logs
                 )
             } else {
                 BtActionResult.Failure(
-                    error = "Пакеты отправлены ($transportName), но DSP не вернул 8E01:00. Попробуйте переключить режим подключения (SPP / прямой канал $channel).",
+                    error = context.getString(R.string.bt_apply_no_ack, transportName, channel),
                     details = logs
                 )
             }
         } catch (e: IOException) {
-            BtActionResult.Failure("Разрыв соединения на полосе ${okCount + 1}/10: ${e.message}", logs)
+            BtActionResult.Failure(
+                context.getString(R.string.bt_err_disconnected_band, okCount + 1, e.message ?: ""),
+                logs
+            )
         } finally {
             try {
                 socket.close()
