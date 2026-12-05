@@ -2,6 +2,7 @@ package com.h3peq.app.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,24 +10,37 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.h3peq.app.R
 import com.h3peq.app.dsp.BiquadMath
 import com.h3peq.app.model.EqBand
@@ -39,6 +53,8 @@ fun EqCurveCard(
     masterGainDb: Double,
     modifier: Modifier = Modifier
 ) {
+    var showDspInfo by remember { mutableStateOf(false) }
+
     val curve = remember(bands) { BiquadMath.computeCurve(bands, points = 160) }
     val maxPeak = remember(curve) { curve.maxOfOrNull { it.second } ?: 0.0 }
     val headroom = -(maxPeak + masterGainDb)
@@ -73,17 +89,38 @@ fun EqCurveCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.eq_curve_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF94A3B8)
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f, fill = false)
+                ) {
+                    Text(
+                        text = stringResource(R.string.eq_curve_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFF94A3B8),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = stringResource(R.string.eq_dsp_flat_info_desc),
+                        tint = Color(0xFF94A3B8),
+                        modifier = Modifier
+                            .padding(start = 4.dp)
+                            .clip(CircleShape)
+                            .clickable { showDspInfo = true }
+                            .padding(2.dp)
+                            .size(16.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
                 val headroomColor = if (headroom >= -0.05) Color(0xFF34D399) else Color(0xFFF87171)
                 Text(
                     text = stringResource(R.string.eq_curve_stats, maxPeak, headroom),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
-                    color = headroomColor
+                    color = headroomColor,
+                    maxLines = 1
                 )
             }
 
@@ -190,6 +227,19 @@ fun EqCurveCard(
                 padX = padX
             )
         }
+    }
+
+    if (showDspInfo) {
+        AlertDialog(
+            onDismissRequest = { showDspInfo = false },
+            title = { Text(stringResource(R.string.eq_dsp_flat_info_title)) },
+            text = { Text(stringResource(R.string.eq_dsp_flat_info_body)) },
+            confirmButton = {
+                TextButton(onClick = { showDspInfo = false }) {
+                    Text(stringResource(R.string.ok))
+                }
+            }
+        )
     }
 }
 
