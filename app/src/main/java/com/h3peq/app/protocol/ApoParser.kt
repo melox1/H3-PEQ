@@ -1,5 +1,7 @@
 package com.h3peq.app.protocol
 
+import android.content.Context
+import com.h3peq.app.R
 import com.h3peq.app.model.EqBand
 import com.h3peq.app.model.EqPreset
 import java.util.Locale
@@ -22,7 +24,7 @@ object ApoParser {
         RegexOption.IGNORE_CASE
     )
 
-    fun parse(text: String): ParseResult {
+    fun parse(text: String, context: Context): ParseResult {
         val warnings = mutableListOf<String>()
         var preamp = 0.0
         preampRegex.find(text)?.let { m ->
@@ -52,13 +54,13 @@ object ApoParser {
 
         val parsedCount = bands.size
         if (skippedNonPk > 0) {
-            warnings.add("Пропущено фильтров не-PK (LSC/HSC): $skippedNonPk — H3 поддерживает только PK.")
+            warnings.add(context.getString(R.string.apo_warn_skipped_non_pk, skippedNonPk))
         }
         if (bands.size > 10) {
-            warnings.add("Найдено ${bands.size} полос — взяты первые 10.")
+            warnings.add(context.getString(R.string.apo_warn_too_many_bands, bands.size))
         }
         if (bands.isEmpty()) {
-            warnings.add("Не найдено ни одного активного фильтра формата 'Filter N: ON PK Fc ... Gain ... Q ...'.")
+            warnings.add(context.getString(R.string.apo_warn_no_filters))
         }
 
         val finalBands = bands.take(10).toMutableList()
@@ -74,7 +76,7 @@ object ApoParser {
         )
     }
 
-fun export(preset: EqPreset): String {
+    fun export(preset: EqPreset): String {
         val sb = StringBuilder()
         sb.appendLine(String.format(Locale.US, "Preamp: %.1f dB", preset.masterGainDb))
         preset.bands.take(10).forEachIndexed { idx, b ->
