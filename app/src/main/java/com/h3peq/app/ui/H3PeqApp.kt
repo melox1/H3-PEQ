@@ -131,7 +131,7 @@ fun H3PeqApp(
 
     var allPresets by remember { mutableStateOf(repo.loadAllPresets()) }
     var settings by remember { mutableStateOf(repo.loadSettings()) }
-    val controlClient = remember { H3ControlClient() }
+    val controlClient = remember { H3ControlClient(context) }
     var selectedTab by remember { mutableIntStateOf(1) } // 0 = Control, 1 = Equalizer, 2 = Settings
     var deviceState by remember { mutableStateOf(H3DeviceState()) }
     var controlBusy by remember { mutableStateOf(false) }
