@@ -132,4 +132,12 @@
     <string name="apo_warn_skipped_non_pk">Skipped non-PK filters (LSC/HSC): %1$d — H3 only supports PK.</string>
     <string name="apo_warn_too_many_bands">Found %1$d bands — using the first 10.</string>
     <string name="apo_warn_no_filters">No active filters found matching \'Filter N: ON PK Fc ... Gain ... Q ...\'.</string>
+
+    <!-- Bluetooth Control Client -->
+    <string name="err_bt_unavailable">Bluetooth is unavailable</string>
+    <string name="err_select_h3_first">Select SoundPEATS H3 first</string>
+    <string name="status_state_updated">State updated</string>
+    <string name="err_spp_format">SPP error: %1$s</string>
+    <string name="status_applied">Applied</string>
+    <string name="status_applied_readback">Applied (get=%1$s)</string>
 </resources>
