@@ -3,6 +3,8 @@ package com.h3peq.app.bt
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothSocket
+import android.content.Context
+import com.h3peq.app.R
 import com.h3peq.app.model.AncMode
 import com.h3peq.app.model.ControlOpResult
 import com.h3peq.app.model.H3DeviceState
@@ -12,7 +14,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
 
-class H3ControlClient {
+class H3ControlClient(private val context: Context) {
 
     companion object {
         private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
@@ -48,7 +50,7 @@ class H3ControlClient {
     @SuppressLint("MissingPermission")
     private fun <T> withSocket(mac: String, block: (InputStream, OutputStream) -> T): T {
         val adapter = BluetoothAdapter.getDefaultAdapter()
-            ?: error("Bluetooth недоступен")
+            ?: error(context.getString(R.string.err_bt_unavailable))
         val device = adapter.getRemoteDevice(mac)
         val socket: BluetoothSocket = device.createRfcommSocketToServiceRecord(SPP_UUID)
         try {
@@ -175,7 +177,11 @@ class H3ControlClient {
     suspend fun readState(mac: String, current: H3DeviceState): ControlOpResult =
         withContext(Dispatchers.IO) {
             if (mac.isBlank()) {
-                return@withContext ControlOpResult(false, current, "Сначала выберите SoundPEATS H3")
+                return@withContext ControlOpResult(
+                    false,
+                    current,
+                    context.getString(R.string.err_select_h3_first)
+                )
             }
             runCatching {
                 withSocket(mac) { input, output ->
@@ -202,10 +208,14 @@ class H3ControlClient {
                         leAudio = le?.let { it == 1 } ?: current.leAudio,
                         firmware = fw.ifBlank { current.firmware }
                     )
-                    ControlOpResult(true, updated, "Состояние обновлено")
+                    ControlOpResult(true, updated, context.getString(R.string.status_state_updated))
                 }
             }.getOrElse { e ->
-                ControlOpResult(false, current, "Ошибка SPP: ${e.message}")
+                ControlOpResult(
+                    false,
+                    current,
+                    context.getString(R.string.err_spp_format, e.message ?: "")
+                )
             }
         }
 
@@ -252,7 +262,11 @@ class H3ControlClient {
         updater: (H3DeviceState, Int) -> H3DeviceState
     ): ControlOpResult = withContext(Dispatchers.IO) {
         if (mac.isBlank()) {
-            return@withContext ControlOpResult(false, current, "Сначала выберите SoundPEATS H3")
+            return@withContext ControlOpResult(
+                false,
+                current,
+                context.getString(R.string.err_select_h3_first)
+            )
         }
         runCatching {
             withSocket(mac) { input, output ->
@@ -266,10 +280,18 @@ class H3ControlClient {
                 } else {
                     current
                 }
-                ControlOpResult(true, nextState, "Применено (get=$readBack)")
+                ControlOpResult(
+                    true,
+                    nextState,
+                    context.getString(R.string.status_applied_readback, readBack.toString())
+                )
             }
         }.getOrElse { e ->
-            ControlOpResult(false, current, "Ошибка SPP: ${e.message}")
+            ControlOpResult(
+                false,
+                current,
+                context.getString(R.string.err_spp_format, e.message ?: "")
+            )
         }
     }
 
@@ -280,7 +302,11 @@ class H3ControlClient {
         value: Byte
     ): ControlOpResult = withContext(Dispatchers.IO) {
         if (mac.isBlank()) {
-            return@withContext ControlOpResult(false, current, "Сначала выберите SoundPEATS H3")
+            return@withContext ControlOpResult(
+                false,
+                current,
+                context.getString(R.string.err_select_h3_first)
+            )
         }
         runCatching {
             withSocket(mac) { input, output ->
@@ -293,10 +319,14 @@ class H3ControlClient {
                     ldac = ldac?.let { it == 1 } ?: current.ldac,
                     multipoint = mp?.let { it == 1 } ?: current.multipoint
                 )
-                ControlOpResult(true, updated, "Применено")
+                ControlOpResult(true, updated, context.getString(R.string.status_applied))
             }
         }.getOrElse { e ->
-            ControlOpResult(false, current, "Ошибка SPP: ${e.message}")
+            ControlOpResult(
+                false,
+                current,
+                context.getString(R.string.err_spp_format, e.message ?: "")
+            )
         }
     }
 }
