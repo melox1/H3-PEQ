@@ -59,7 +59,7 @@ A native Android application (Kotlin + Jetpack Compose) for direct 10-band Param
 * Transport: Bluetooth Classic RFCOMM / SPP (`UUID 00001101-0000-1000-8000-00805F9B34FB`).
 * EQ protocol: GAIA v4, `Vendor 0x001D`, command `0E01`.
 * Control protocol: `Vendor 0x000A`, commands `0x03` / `0x83`.
-* Other QCC3091-based TWS earbuds may be partially compatible, though none have been tested.
+* Other QCC3091-based TWS earbuds may be partially compatible, though none, except my own, have been tested.
 
 ### Installation & Usage
 
