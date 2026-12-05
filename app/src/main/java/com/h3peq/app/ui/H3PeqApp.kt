@@ -1225,7 +1225,7 @@ private fun ImportApoDialog(
             Button(
                 enabled = text.isNotBlank(),
                 onClick = {
-                    val res = ApoParser.parse(text)
+                    val res = ApoParser.parse(text, context)
                     onImport(res)
                 }
             ) { Text(stringResource(R.string.import_btn)) }
