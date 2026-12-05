@@ -48,9 +48,8 @@ jobs:
 
       - name: Restore fixed debug keystore
         run: |
-          mkdir -p ~/.android
-          echo "${{ secrets.DEBUG_KEYSTORE_BASE64 }}" | base64 --decode > ~/.android/debug.keystore
-          ls -lh ~/.android/debug.keystore
+          echo "${{ secrets.DEBUG_KEYSTORE_BASE64 }}" | base64 --decode > app/debug.keystore
+          ls -lh app/debug.keystore
 
       - name: Build Debug APK
         run: |
