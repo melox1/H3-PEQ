@@ -18,6 +18,7 @@ Android-приложение (Kotlin + Jetpack Compose) для прямой на
 
 ### Технические детали
 
+* **Базовая кривая DSP:** все профили применяются к «DSP Flat» (все фильтры в `0 дБ`). Он не совпадает с заводским профилем `SoundPEATS Classic`, на котором сделана большая часть замеров на `squig.link` — фактически DSP Flat представляет собой `Classic` с вычтенными из него встроенными фильтрами.
 * Транспорт: Bluetooth Classic RFCOMM / SPP (`UUID 00001101-0000-1000-8000-00805F9B34FB`).
 * Протокол эквалайзера: GAIA v4, `Vendor 0x001D`, команда `0E01`.
 * Протокол управления: `Vendor 0x000A`, команды `0x03` / `0x83`.
@@ -54,6 +55,7 @@ A native Android application (Kotlin + Jetpack Compose) for direct 10-band Param
 
 ### Technical Notes
 
+* **DSP Baseline Curve:** all presets are applied on top of "DSP Flat" (all filters at `0 dB`). This does not match the stock `SoundPEATS Classic` profile used in most `squig.link` measurements — effectively, DSP Flat is the `Classic` profile with its built-in filters subtracted.
 * Transport: Bluetooth Classic RFCOMM / SPP (`UUID 00001101-0000-1000-8000-00805F9B34FB`).
 * EQ protocol: GAIA v4, `Vendor 0x001D`, command `0E01`.
 * Control protocol: `Vendor 0x000A`, commands `0x03` / `0x83`.
