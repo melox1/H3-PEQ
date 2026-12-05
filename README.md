@@ -43,8 +43,6 @@ Android-приложение (Kotlin + Jetpack Compose) для прямой на
 
 A native Android application (Kotlin + Jetpack Compose) for direct 10-band Parametric EQ configuration and device control for **SoundPEATS H3** earbuds (Qualcomm QCC3091 DSP) over Bluetooth Classic RFCOMM (SPP). Made by Gemini.
 
-> **Note:** The user interface is currently available in **Russian only**.
-
 ### Features
 
 * **10-Band Parametric EQ (PEQ):** writes filter parameters directly to the QCC3091 DSP — custom center frequency (`Fc`), gain (`±12 dB`), Q-factor (`Q`), and preamp (`Master Gain`).
