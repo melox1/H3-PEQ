@@ -47,7 +47,8 @@ A native Android application (Kotlin + Jetpack Compose) for direct 10-band Param
 
 * **10-Band Parametric EQ (PEQ):** writes filter parameters directly to the QCC3091 DSP — custom center frequency (`Fc`), gain (`±12 dB`), Q-factor (`Q`), and preamp (`Master Gain`).
 * **Real-Time Frequency Response Graph:** logarithmic scale (20 Hz – 20 kHz), combined EQ curve, dashed curve with `Master Gain` applied, peak boost calculation, and clipping headroom indicator.
-* **Presets & Equalizer APO:** built-in and custom user presets with Equalizer APO format import/export.
+* **Presets & Equalizer APO:** built-in and custom user presets with Equalizer APO format import/export (including direct copy-paste to and from `squig.link`).
+* **Interface:** English and Russian localization (follows system language).
 * **Device Control:** ANC mode switching (`ANC` / `Transparency` / `Off`), battery levels (left, right, case), and firmware version readout.
 * **Settings & Diagnostics:** toggles for Game Mode, Touch Lock, `LDAC`, `Multipoint`, `LE Audio`, and a built-in command log.
 
@@ -58,6 +59,16 @@ A native Android application (Kotlin + Jetpack Compose) for direct 10-band Param
 * Control protocol: `Vendor 0x000A`, commands `0x03` / `0x83`.
 * Other QCC3091-based TWS earbuds may be partially compatible, though none have been tested.
 
-### Installation
+### Installation & Usage
 
-1. Download the latest `.apk
+1. Download the latest `.apk` from the **Releases** section and install it on your device (**Android 8.0+**).
+2. Pair your SoundPEATS H3 with your phone via Android Bluetooth settings or the official app.
+3. Open H3 PEQ, grant the **Nearby devices** (Bluetooth) permission, and select SoundPEATS H3 from the list of paired devices.
+
+### Acknowledgements
+
+Kudos to the **OpenPeats** developers for reverse-engineering and documenting the SoundPEATS control protocol.
+
+### Disclaimer
+
+This is an unofficial third-party app not affiliated with SoundPEATS. Any changes to DSP parameters and device settings are made at your own risk.
