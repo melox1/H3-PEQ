@@ -41,7 +41,7 @@ Android-приложение (Kotlin + Jetpack Compose) для прямой на
 
 ## English
 
-A native Android application (Kotlin + Jetpack Compose) for direct 10-band Parametric EQ configuration and device control for **SoundPEATS H3** earbuds (Qualcomm QCC3091 DSP) over Bluetooth Classic RFCOMM (SPP). Made by Gemini.
+A native Android application (Kotlin + Jetpack Compose) for direct 10-band Parametric EQ configuration and device control for **SoundPEATS H3** earbuds (Qualcomm QCC3091 DSP) over Bluetooth Classic RFCOMM (SPP). Made by Gemini (with my humble guidance).
 
 ### Features
 
