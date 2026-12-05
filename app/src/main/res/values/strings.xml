@@ -103,9 +103,28 @@
     <string name="eq_dsp_flat_info_title">DSP Baseline Curve</string>
     <string name="eq_dsp_flat_info_body">All presets are applied on top of \"DSP Flat\" (all filters at 0 dB). This does not match the stock SoundPEATS Classic profile used in most squig.link measurements — effectively, DSP Flat is the Classic profile with its built-in filters subtracted.</string>
     <string name="ok">OK</string>
-
+    
     <!-- ANC Modes -->
     <string name="anc_off">Off</string>
     <string name="anc_on">ANC</string>
     <string name="anc_transparency">Transp.</string>
+
+    <!-- Bluetooth EQ Client -->
+    <string name="bt_unnamed_device">Unnamed</string>
+    <string name="bt_err_adapter_unavailable">Bluetooth adapter is unavailable.</string>
+    <string name="bt_err_disabled">Turn on Bluetooth on your phone.</string>
+    <string name="bt_err_invalid_mac">Invalid MAC address: %1$s</string>
+    <string name="bt_err_rfcomm_open_failed">Failed to open RFCOMM channel to %1$s. Make sure H3 is connected and PeatsAudio/OpenPeats are closed.</string>
+    <string name="bt_err_probe_timeout">Connected (%1$s), but earbuds did not respond to 0310 (timeout).</string>
+    <string name="bt_probe_ok">Connection OK (%1$s), ANC=0x%2$02X</string>
+    <string name="bt_probe_response">Response received (%1$s): %2$s</string>
+    <string name="bt_err_io">Communication error: %1$s</string>
+    <string name="bt_err_bands_count">Exactly 10 bands are required (got %1$d).</string>
+    <string name="bt_err_no_rfcomm">No RFCOMM connection to %1$s. Make sure H3 is connected and not in use by another app.</string>
+    <string name="bt_log_band_ok">#%1$d %2$d Hz -&gt; OK (%3$04X:%4$02X)</string>
+    <string name="bt_log_band_rx">#%1$d %2$d Hz -&gt; RX: %3$s</string>
+    <string name="bt_apply_ok">Written to DSP: 10/10 bands OK (%1$s)</string>
+    <string name="bt_apply_partial">Only %1$d/10 bands confirmed (%2$s). Please try again.</string>
+    <string name="bt_apply_no_ack">Packets sent (%1$s), but DSP did not return 8E01:00. Try switching the connection mode (SPP / direct channel %2$d).</string>
+    <string name="bt_err_disconnected_band">Connection lost on band %1$d/10: %2$s</string>
 </resources>
