@@ -97,8 +97,12 @@
     <string name="log_empty">Лог пока пуст.</string>
 
     <!-- EQ Curve -->
-    <string name="eq_curve_title">АЧХ фильтров (20 Гц – 20 кГц)</string>
+    <string name="eq_curve_title">АЧХ фильтров</string>
     <string name="eq_curve_stats">Пик: %1$+.1f дБ | Запас: %2$+.1f дБ</string>
+    <string name="eq_dsp_flat_info_desc">Информация о базовой кривой DSP</string>
+    <string name="eq_dsp_flat_info_title">Базовая кривая DSP</string>
+    <string name="eq_dsp_flat_info_body">Все профили применяются к «DSP Flat» (все фильтры в 0 дБ). Он не совпадает с заводским профилем Classic (SoundPEATS Classic), который используется в большинстве замеров на squig.link — фактически DSP Flat представляет собой профиль Classic с вычтенными из него встроенными фильтрами.</string>
+    <string name="ok">ОК</string>
 
     <!-- ANC Modes -->
     <string name="anc_off">Выкл</string>
