@@ -157,7 +157,9 @@ fun H3PeqApp(
         allPresets.find { it.id == targetId } ?: BuiltInPresets.tiltedDfCustom
     }
 
-    var selectedPresetId by remember { mutableStateOf(initialPreset.id) }
+    var selectedPresetId by remember {
+        mutableStateOf(initialDraft?.selectedPresetId ?: initialPreset.id)
+    }
     var masterGainDb by remember {
         mutableDoubleStateOf(initialDraft?.masterGainDb ?: initialPreset.masterGainDb)
     }
@@ -170,16 +172,21 @@ fun H3PeqApp(
         repo.saveDraft(WorkingDraft(selectedPresetId, masterGainDb, bands))
     }
 
-    val selectedPreset = allPresets.find { it.id == selectedPresetId } ?: BuiltInPresets.tiltedDfCustom
-    val isModified = remember(selectedPreset, masterGainDb, bands) {
-        abs(selectedPreset.masterGainDb - masterGainDb) > 0.01 ||
-            selectedPreset.bands.zip(bands).any { (a, b) ->
-                abs(a.fcHz - b.fcHz) > 0.05 ||
-                    abs(a.gainDb - b.gainDb) > 0.01 ||
-                    abs(a.q - b.q) > 0.005
-            }
+    val activePreset = allPresets.find { it.id == selectedPresetId }
+    val selectedPreset = activePreset ?: BuiltInPresets.tiltedDfCustom
+    val isModified = remember(activePreset, masterGainDb, bands) {
+        if (activePreset == null) {
+            true
+        } else {
+            abs(activePreset.masterGainDb - masterGainDb) > 0.01 ||
+                activePreset.bands.zip(bands).any { (a, b) ->
+                    abs(a.fcHz - b.fcHz) > 0.05 ||
+                        abs(a.gainDb - b.gainDb) > 0.01 ||
+                        abs(a.q - b.q) > 0.005
+                }
+        }
     }
-
+    
     var isBusy by remember { mutableStateOf(false) }
     var progressSent by remember { mutableIntStateOf(0) }
     var statusText by remember {
@@ -192,6 +199,7 @@ fun H3PeqApp(
     var editingBandIndex by remember { mutableStateOf<Int?>(null) }
     var showSaveAsDialog by remember { mutableStateOf(false) }
     var showImportDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
     var showDeviceDialog by remember { mutableStateOf(false) }
     var showLogsDialog by remember { mutableStateOf(false) }
 
@@ -623,7 +631,7 @@ fun H3PeqApp(
                                         }
 
                                         // Delete (always visible: red for user presets, gray disabled for built-in)
-                                        val canDelete = !selectedPreset.isBuiltIn
+                                        val canDelete = activePreset != null && !activePreset.isBuiltIn
                                         OutlinedIconButton(
                                             modifier = Modifier.size(36.dp),
                                             enabled = canDelete,
@@ -635,25 +643,14 @@ fun H3PeqApp(
                                                 1.dp,
                                                 if (canDelete) Color(0xFFF87171).copy(alpha = 0.5f) else Color(0xFF334155)
                                             ),
-                                            onClick = {
-                                                val remaining = repo.loadUserPresets().filterNot { it.id == selectedPreset.id }
-                                                repo.saveUserPresets(remaining)
-                                                allPresets = repo.loadAllPresets()
-                                                val fallback = BuiltInPresets.tiltedDfCustom
-                                                selectedPresetId = fallback.id
-                                                masterGainDb = fallback.masterGainDb
-                                                bands = fallback.bands
-                                                scope.launch {
-                                                    snackbarHostState.showSnackbar(context.getString(R.string.preset_deleted))
-                                                }
-                                            }
+                                            onClick = { showDeleteDialog = true }
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
                                                 contentDescription = stringResource(R.string.cd_delete),
                                                 modifier = Modifier.size(18.dp)
                                             )
-                                        }
+                                        }                                    
                                     }
                                 }
                             }
@@ -847,6 +844,41 @@ fun H3PeqApp(
                 }
             )
         }
+
+        if (showDeleteDialog && activePreset != null && !activePreset.isBuiltIn) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            containerColor = Color(0xFF111827),
+            titleContentColor = Color(0xFFF8FAFC),
+            textContentColor = Color(0xFF94A3B8),
+            title = { Text(stringResource(R.string.delete_preset_title)) },
+            text = {
+                Text(stringResource(R.string.delete_preset_message, activePreset.name))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val remaining = repo.loadUserPresets().filterNot { it.id == activePreset.id }
+                        repo.saveUserPresets(remaining)
+                        allPresets = repo.loadAllPresets()
+                        selectedPresetId = ""
+                        showDeleteDialog = false
+                        scope.launch {
+                            snackbarHostState.showSnackbar(context.getString(R.string.preset_deleted))
+                        }
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFF87171))
+                ) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
 
         if (showImportDialog) {
             ImportApoDialog(
