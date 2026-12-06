@@ -64,7 +64,8 @@ jobs:
             -PversionName="${{ steps.ver.outputs.version_name }}" \
             -PversionCode="${{ steps.ver.outputs.version_code }}"
           cp app/build/outputs/apk/release/app-release.apk "${{ steps.ver.outputs.apk_name }}"
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk | grep SHA-256 || true
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep SHA-256
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
