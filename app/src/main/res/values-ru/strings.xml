@@ -33,6 +33,9 @@
     <string name="preset_updated">Пресет «%1$s» обновлён</string>
     <string name="preset_saved">Сохранён пресет «%1$s»</string>
     <string name="copy_suffix">%1$s (копия)</string>
+    <string name="delete_preset_title">Удалить пресет?</string>
+    <string name="delete_preset_message">Пресет «%1$s» будет удалён. Вы уверены?</string>
+    <string name="delete">Удалить</string>
 
     <!-- Master Gain & Bands -->
     <string name="master_gain_title">Master Gain (Preamp)</string>
