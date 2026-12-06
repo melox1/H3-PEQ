@@ -42,7 +42,7 @@
     <string name="cd_auto_preamp">Auto Preamp</string>
     <string name="bands_header">10 PEQ bands (PK filters only)</string>
     <string name="gain_step_hint">Gain step ±0.5</string>
-    <string name="band_info_slot">slot A%2$X</string>
+    <string name="band_info_slot">slot A%1$X</string>
     <string name="cd_edit_band">Edit band</string>
 
     <!-- Edit Band Dialog -->
