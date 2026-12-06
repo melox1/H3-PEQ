@@ -33,7 +33,10 @@
     <string name="preset_updated">Preset “%1$s” updated</string>
     <string name="preset_saved">Saved preset “%1$s”</string>
     <string name="copy_suffix">%1$s (copy)</string>
-
+    <string name="delete_preset_title">Delete preset?</string>
+    <string name="delete_preset_message">Preset “%1$s” will be permanently removed. Are you sure?</string>
+    <string name="delete">Delete</string>
+    
     <!-- Master Gain & Bands -->
     <string name="master_gain_title">Master Gain (Preamp)</string>
     <string name="master_gain_subtitle">DSP clipping protection</string>
