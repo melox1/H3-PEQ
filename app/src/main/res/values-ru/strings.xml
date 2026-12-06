@@ -42,7 +42,7 @@
     <string name="cd_auto_preamp">Авто Preamp</string>
     <string name="bands_header">10 полос PEQ (только PK фильтры)</string>
     <string name="gain_step_hint">Шаг Gain ±0.5</string>
-    <string name="band_info_slot">слот A%2$X</string>
+    <string name="band_info_slot">слот A%1$X</string>
     <string name="cd_edit_band">Изменить полосу</string>
 
     <!-- Edit Band Dialog -->
