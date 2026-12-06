@@ -936,41 +936,80 @@ private fun BandRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Slot number
+            // Band number
             Text(
                 text = String.format(Locale.US, "%02d", index + 1),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 12.sp,
                 color = Color(0xFF64748B),
-                modifier = Modifier.width(24.dp)
+                modifier = Modifier.width(22.dp)
             )
 
-            // Fc & Q
-            Column(modifier = Modifier.weight(1f)) {
-                val fcLabel = if (band.fcHz % 1.0 == 0.0) {
-                    "${band.fcHz.toInt()} $hzUnit"
-                } else {
-                    String.format(Locale.US, "%.1f %s", band.fcHz, hzUnit)
-                }
-                Text(
-                    text = fcLabel,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
-                    color = Color(0xFFF8FAFC)
-                )
-                Text(
-                    text = stringResource(R.string.band_info_slot, band.q, index + 1),
-                    fontSize = 11.sp,
-                    color = Color(0xFF94A3B8)
-                )
+            // Interactive Fc | Q pill (fixed width for vertical alignment)
+            val fcLabel = if (band.fcHz % 1.0 == 0.0) {
+                "${band.fcHz.toInt()} $hzUnit"
+            } else {
+                String.format(Locale.US, "%.1f %s", band.fcHz, hzUnit)
             }
+            val qLabel = String.format(Locale.US, "Q %.2f", band.q)
+
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xFF1E293B),
+                border = BorderStroke(1.dp, Color(0xFF334155)),
+                modifier = Modifier.width(150.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = fcLabel,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = Color(0xFFF8FAFC),
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Surface(
+                        color = Color(0xFF475569),
+                        modifier = Modifier
+                            .padding(horizontal = 6.dp)
+                            .size(width = 1.dp, height = 14.dp)
+                    ) {}
+                    Text(
+                        text = qLabel,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = Color(0xFFF8FAFC),
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.width(52.dp)
+                    )
+                }
+            }
+
+            // Slot label
+            Text(
+                text = stringResource(R.string.band_info_slot, index + 1),
+                fontSize = 11.sp,
+                color = Color(0xFF64748B),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 8.dp)
+            )
 
             // Quick Gain steppers
             IconButton(
-                modifier = Modifier.size(34.dp),
+                modifier = Modifier.size(32.dp),
                 onClick = { onGainStep(-0.5) }
             ) {
                 Icon(Icons.Default.Remove, contentDescription = "-0.5 dB", tint = Color(0xFF94A3B8))
@@ -987,26 +1026,16 @@ private fun BandRow(
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
                 color = gainColor,
-                modifier = Modifier.width(50.dp)
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.width(48.dp)
             )
 
             IconButton(
-                modifier = Modifier.size(34.dp),
+                modifier = Modifier.size(32.dp),
                 onClick = { onGainStep(0.5) }
             ) {
                 Icon(Icons.Default.Add, contentDescription = "+0.5 dB", tint = Color(0xFF94A3B8))
-            }
-
-            IconButton(
-                modifier = Modifier.size(32.dp),
-                onClick = onEditClick
-            ) {
-                Icon(
-                    Icons.Default.Edit,
-                    contentDescription = stringResource(R.string.cd_edit_band),
-                    tint = Color(0xFF64748B),
-                    modifier = Modifier.size(16.dp)
-                )
             }
         }
     }
