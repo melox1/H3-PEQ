@@ -6,7 +6,7 @@
 
 ## Русский
 
-Android-приложение (Kotlin + Jetpack Compose) для прямой настройки 10-полосного параметрического эквалайзера и управления функциями наушников **SoundPEATS H3** (чип Qualcomm QCC3091) по Bluetooth Classic RFCOMM (SPP). Делали с Gemini. Ну как делали... Gemini делала, а я просто рядом стоял.
+Android-приложение (Kotlin + Jetpack Compose) для прямой настройки 10-полосного параметрического эквалайзера и управления функциями наушников **SoundPEATS H3** (чип Qualcomm QCC3091) по Bluetooth Classic RFCOMM (SPP).
 
 ### Возможности
 
@@ -79,7 +79,9 @@ Filter 10: ON PK Fc 17000 Hz Gain -1.0 dB Q 1.00
 
 ### Благодарности
 
-Отдельное спасибо разработчикам проекта **OpenPeats** за исследование и открытую документацию протокола управления наушниками SoundPEATS.
+Отдельное спасибо:
+- разработчикам проекта **OpenPeats** за исследование и открытую документацию протокола управления наушниками SoundPEATS.
+- Gemini (ИИ от Google) за помощь в разработке и настройке проекта.
 
 ### Отказ от ответственности
 
@@ -89,7 +91,7 @@ Filter 10: ON PK Fc 17000 Hz Gain -1.0 dB Q 1.00
 
 ## English
 
-Android application (Kotlin + Jetpack Compose) for direct 10-band Parametric EQ configuration and device control for **SoundPEATS H3** earbuds (Qualcomm QCC3091 DSP) over Bluetooth Classic RFCOMM (SPP). Made by Gemini (with my humble guidance).
+Android application (Kotlin + Jetpack Compose) for direct 10-band Parametric EQ configuration and device control for **SoundPEATS H3** earbuds (Qualcomm QCC3091 DSP) over Bluetooth Classic RFCOMM (SPP).
 
 ### Features
 
@@ -161,9 +163,9 @@ Filter 10: ON PK Fc 17000 Hz Gain -1.0 dB Q 1.00
 **APK Signing Certificate (SHA-256):**
 `6adfceae7581fe65abb766be074115b6c1b62a1b23dcc9538284247b27bde2a8`
 
-### Acknowledgements
-
-Kudos to the **OpenPeats** developers for reverse-engineering and documenting the SoundPEATS control protocol.
+### Kudos:
+- to the **OpenPeats** developers for reverse-engineering and documenting the SoundPEATS control protocol.
+- to Gemini (Google AI) for assistance with development and project setup.
 
 ### Disclaimer
 
