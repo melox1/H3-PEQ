@@ -79,7 +79,6 @@ Filter 10: ON PK Fc 17000 Hz Gain -1.0 dB Q 1.00
 
 ### Благодарности
 
-Отдельное спасибо:
 - разработчикам проекта **OpenPeats** за исследование и открытую документацию протокола управления наушниками SoundPEATS.
 - Gemini (ИИ от Google) за помощь в разработке и настройке проекта.
 
@@ -164,6 +163,7 @@ Filter 10: ON PK Fc 17000 Hz Gain -1.0 dB Q 1.00
 `6adfceae7581fe65abb766be074115b6c1b62a1b23dcc9538284247b27bde2a8`
 
 ### Kudos:
+
 - to the **OpenPeats** developers for reverse-engineering and documenting the SoundPEATS control protocol.
 - to Gemini (Google AI) for assistance with development and project setup.
 
