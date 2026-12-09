@@ -23,8 +23,6 @@
 
     <!-- Presets -->
     <string name="presets">Presets</string>
-    <string name="last_sent_to_dsp">Last sent to DSP</string>
-    <string name="last_sent_loaded">Loaded last EQ sent to DSP</string>
     <string name="presets_modified">Presets · %1$s (modified)</string>
     <string name="cd_save">Save</string>
     <string name="import_apo">Import APO</string>
@@ -145,4 +143,6 @@
     <string name="err_spp_format">SPP error: %1$s</string>
     <string name="status_applied">Applied</string>
     <string name="status_applied_readback">Applied (get=%1$s)</string>
+    <string name="last_sent_to_dsp">Last sent to DSP</string>
+    <string name="last_sent_loaded">Loaded last EQ sent to DSP</string>
 </resources>
