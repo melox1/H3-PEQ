@@ -23,6 +23,8 @@
 
     <!-- Presets -->
     <string name="presets">Пресеты</string>
+    <string name="last_sent_to_dsp">Последний в DSP</string>
+    <string name="last_sent_loaded">Загружен последний EQ, залитый в DSP</string>
     <string name="presets_modified">Пресеты · %1$s (изменён)</string>
     <string name="cd_save">Сохранить</string>
     <string name="import_apo">Импорт APO</string>
