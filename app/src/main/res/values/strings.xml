@@ -23,6 +23,7 @@
 
     <!-- Presets -->
     <string name="presets">Presets</string>
+    <string name="last_sent_to_dsp">Last sent to DSP</string>
     <string name="presets_modified">Presets · %1$s (modified)</string>
     <string name="cd_save">Save</string>
     <string name="import_apo">Import APO</string>
