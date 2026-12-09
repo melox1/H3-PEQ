@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
@@ -78,6 +79,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -167,6 +169,17 @@ fun H3PeqApp(
     var bands by remember {
         mutableStateOf(initialDraft?.bands ?: initialPreset.bands)
     }
+    var lastSentToDsp by remember { mutableStateOf(repo.loadLastSentToDsp()) }
+
+    val isMatchesLastSent = remember(lastSentToDsp, masterGainDb, bands) {
+        val sent = lastSentToDsp ?: return@remember false
+        abs(sent.masterGainDb - masterGainDb) <= 0.01 &&
+            sent.bands.zip(bands).all { (a, b) ->
+                abs(a.fcHz - b.fcHz) <= 0.05 &&
+                    abs(a.gainDb - b.gainDb) <= 0.01 &&
+                    abs(a.q - b.q) <= 0.005
+            }
+    }
 
     // Persist working draft automatically on every edit so nothing is ever lost
     LaunchedEffect(selectedPresetId, masterGainDb, bands) {
@@ -187,7 +200,7 @@ fun H3PeqApp(
                 }
         }
     }
-    
+
     var isBusy by remember { mutableStateOf(false) }
     var progressSent by remember { mutableIntStateOf(0) }
     var statusText by remember {
@@ -345,10 +358,15 @@ fun H3PeqApp(
                                             progressSent = 0
                                             statusIsError = false
                                             statusText = context.getString(R.string.sending_bands)
+                                            val sentSnapshot = WorkingDraft(
+                                                selectedPresetId = selectedPresetId,
+                                                masterGainDb = masterGainDb,
+                                                bands = bands
+                                            )
                                             val res = btClient.applyEq(
                                                 macAddress = settings.deviceMac,
-                                                masterGainDb = masterGainDb,
-                                                bands = bands,
+                                                masterGainDb = sentSnapshot.masterGainDb,
+                                                bands = sentSnapshot.bands,
                                                 channel = settings.rfcommChannel,
                                                 preferDirectChannel = settings.preferDirectChannel,
                                                 onProgress = { sent, total ->
@@ -366,6 +384,8 @@ fun H3PeqApp(
                                                     statusText = res.summary
                                                     statusIsError = false
                                                     lastLogs = res.details
+                                                    lastSentToDsp = sentSnapshot
+                                                    repo.saveLastSentToDsp(sentSnapshot)
                                                 }
                                                 is BtActionResult.Failure -> {
                                                     statusText = res.error
@@ -543,8 +563,74 @@ fun H3PeqApp(
                                             },
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Medium,
-                                            color = if (isModified) Color(0xFFFBBF24) else Color(0xFF94A3B8)
+                                            color = if (isModified) Color(0xFFFBBF24) else Color(0xFF94A3B8),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
                                         )
+
+                                        Spacer(modifier = Modifier.width(8.dp))
+
+                                        val hasLastSent = lastSentToDsp != null
+                                        val chipContainerColor = when {
+                                            !hasLastSent -> Color.Transparent
+                                            isMatchesLastSent -> Color(0xFF0C4A6E)
+                                            else -> Color(0xFF1E293B)
+                                        }
+                                        val chipBorderColor = when {
+                                            !hasLastSent -> Color(0xFF334155)
+                                            isMatchesLastSent -> Color(0xFF38BDF8)
+                                            else -> Color(0xFF38BDF8).copy(alpha = 0.5f)
+                                        }
+                                        val chipContentColor = when {
+                                            !hasLastSent -> Color(0xFF475569)
+                                            isMatchesLastSent -> Color(0xFFE0F2FE)
+                                            else -> Color(0xFF38BDF8)
+                                        }
+
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = chipContainerColor,
+                                            border = BorderStroke(1.dp, chipBorderColor),
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .clickable(enabled = hasLastSent) {
+                                                    val sent = lastSentToDsp ?: return@clickable
+                                                    selectedPresetId = if (allPresets.any { it.id == sent.selectedPresetId }) {
+                                                        sent.selectedPresetId
+                                                    } else {
+                                                        ""
+                                                    }
+                                                    masterGainDb = sent.masterGainDb
+                                                    bands = sent.bands
+                                                    scope.launch {
+                                                        snackbarHostState.showSnackbar(
+                                                            context.getString(R.string.last_sent_loaded)
+                                                        )
+                                                    }
+                                                }
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.History,
+                                                    contentDescription = null,
+                                                    tint = chipContentColor,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                                Text(
+                                                    text = stringResource(R.string.last_sent_to_dsp),
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = chipContentColor,
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
+                                        }
                                     }
                                     Spacer(modifier = Modifier.height(6.dp))
 
@@ -651,7 +737,7 @@ fun H3PeqApp(
                                                 contentDescription = stringResource(R.string.cd_delete),
                                                 modifier = Modifier.size(18.dp)
                                             )
-                                        }                                    
+                                        }
                                     }
                                 }
                             }
@@ -847,39 +933,39 @@ fun H3PeqApp(
         }
 
         if (showDeleteDialog && activePreset != null && !activePreset.isBuiltIn) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            containerColor = Color(0xFF111827),
-            titleContentColor = Color(0xFFF8FAFC),
-            textContentColor = Color(0xFF94A3B8),
-            title = { Text(stringResource(R.string.delete_preset_title)) },
-            text = {
-                Text(stringResource(R.string.delete_preset_message, activePreset.name))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val remaining = repo.loadUserPresets().filterNot { it.id == activePreset.id }
-                        repo.saveUserPresets(remaining)
-                        allPresets = repo.loadAllPresets()
-                        selectedPresetId = ""
-                        showDeleteDialog = false
-                        scope.launch {
-                            snackbarHostState.showSnackbar(context.getString(R.string.preset_deleted))
-                        }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFF87171))
-                ) {
-                    Text(stringResource(R.string.delete))
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                containerColor = Color(0xFF111827),
+                titleContentColor = Color(0xFFF8FAFC),
+                textContentColor = Color(0xFF94A3B8),
+                title = { Text(stringResource(R.string.delete_preset_title)) },
+                text = {
+                    Text(stringResource(R.string.delete_preset_message, activePreset.name))
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val remaining = repo.loadUserPresets().filterNot { it.id == activePreset.id }
+                            repo.saveUserPresets(remaining)
+                            allPresets = repo.loadAllPresets()
+                            selectedPresetId = ""
+                            showDeleteDialog = false
+                            scope.launch {
+                                snackbarHostState.showSnackbar(context.getString(R.string.preset_deleted))
+                            }
+                        },
+                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFF87171))
+                    ) {
+                        Text(stringResource(R.string.delete))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) {
+                        Text(stringResource(R.string.cancel))
+                    }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-        )
-    }
+            )
+        }
 
         if (showImportDialog) {
             ImportApoDialog(
