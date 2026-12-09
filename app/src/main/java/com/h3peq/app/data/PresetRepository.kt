@@ -70,8 +70,16 @@ class PresetRepository(context: Context) {
             .apply()
     }
 
-    fun loadDraft(): WorkingDraft? {
-        val raw = prefs.getString("working_draft_json", null) ?: return null
+    fun loadDraft(): WorkingDraft? = loadDraftByKey("working_draft_json")
+
+    fun saveDraft(draft: WorkingDraft) = saveDraftByKey("working_draft_json", draft)
+
+    fun loadLastSentToDsp(): WorkingDraft? = loadDraftByKey("last_sent_dsp_json")
+
+    fun saveLastSentToDsp(draft: WorkingDraft) = saveDraftByKey("last_sent_dsp_json", draft)
+
+    private fun loadDraftByKey(key: String): WorkingDraft? {
+        val raw = prefs.getString(key, null) ?: return null
         return try {
             val obj = JSONObject(raw)
             val presetId = obj.optString("selectedPresetId", BuiltInPresets.tiltedDfCustom.id)
@@ -95,7 +103,7 @@ class PresetRepository(context: Context) {
         }
     }
 
-    fun saveDraft(draft: WorkingDraft) {
+    private fun saveDraftByKey(key: String, draft: WorkingDraft) {
         val obj = JSONObject().apply {
             put("selectedPresetId", draft.selectedPresetId)
             put("masterGainDb", draft.masterGainDb)
@@ -111,7 +119,7 @@ class PresetRepository(context: Context) {
             }
             put("bands", bandsArr)
         }
-        prefs.edit().putString("working_draft_json", obj.toString()).apply()
+        prefs.edit().putString(key, obj.toString()).apply()
     }
 
     private fun serializePreset(p: EqPreset): JSONObject = JSONObject().apply {
