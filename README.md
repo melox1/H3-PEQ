@@ -53,7 +53,7 @@ Filter 10: ON PK Fc 17000 Hz Gain 1.0 dB Q 1.00
 <summary>Исходные значения фильтров заводского профиля SoundPEATS Classic (для справки)</summary>
 
 ```text
-Preamp: -5.0 dB
+Preamp: -2.0 dB
 Filter 1: ON PK Fc 50 Hz Gain 5.0 dB Q 0.50
 Filter 2: ON PK Fc 160 Hz Gain -5.0 dB Q 1.60
 Filter 3: ON PK Fc 350 Hz Gain -0.5 dB Q 0.70
@@ -138,7 +138,7 @@ Filter 10: ON PK Fc 17000 Hz Gain 1.0 dB Q 1.00
 <summary>Original stock SoundPEATS Classic filter values (for reference)</summary>
 
 ```text
-Preamp: -5.0 dB
+Preamp: -2.0 dB
 Filter 1: ON PK Fc 50 Hz Gain 5.0 dB Q 0.50
 Filter 2: ON PK Fc 160 Hz Gain -5.0 dB Q 1.60
 Filter 3: ON PK Fc 350 Hz Gain -0.5 dB Q 0.70
