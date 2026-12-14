@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Bluetooth
@@ -179,6 +180,10 @@ fun H3PeqApp(
                     abs(a.gainDb - b.gainDb) <= 0.01 &&
                     abs(a.q - b.q) <= 0.005
             }
+    }
+
+    val isSortedByFreq = remember(bands) {
+        bands.zipWithNext().all { (a, b) -> a.fcHz <= b.fcHz }
     }
 
     // Persist working draft automatically on every edit so nothing is ever lost
@@ -818,10 +823,37 @@ fun H3PeqApp(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(stringResource(R.string.bands_header), fontSize = 12.sp, color = Color(0xFF94A3B8))
-                                Text(stringResource(R.string.gain_step_hint), fontSize = 11.sp, color = Color(0xFF64748B))
+                                Text(
+                                    text = stringResource(R.string.bands_header),
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF94A3B8)
+                                )
+
+                                val sortEnabled = !isSortedByFreq
+                                OutlinedIconButton(
+                                    modifier = Modifier.size(32.dp),
+                                    enabled = sortEnabled,
+                                    colors = IconButtonDefaults.outlinedIconButtonColors(
+                                        contentColor = Color(0xFF38BDF8),
+                                        disabledContentColor = Color(0xFF475569)
+                                    ),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (sortEnabled) Color(0xFF38BDF8).copy(alpha = 0.6f) else Color(0xFF334155)
+                                    ),
+                                    onClick = {
+                                        bands = bands.sortedBy { it.fcHz }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.Sort,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
 
